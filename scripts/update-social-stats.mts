@@ -14,6 +14,7 @@ const OUT = new URL("../content/social-stats.json", import.meta.url);
 
 const GITHUB_USER = "KKshitiz";
 const YOUTUBE_HANDLE = "@KshitizKamal";
+const INSTAGRAM_USERNAME = "kshitiz.kamal";
 
 type Platform = "github" | "youtube" | "instagram" | "threads" | "x";
 
@@ -118,10 +119,9 @@ async function youtube(
 /**
  * Accepts either kind of Meta token:
  * - Instagram Login (starts with "IGAA"): read straight from graph.instagram.com.
- * - Facebook Login / Business system user (starts with "EAA"): find the
- *   Instagram account linked to a Facebook Page the token can see. The token
- *   needs pages_show_list and instagram_basic, and the Page must be assigned
- *   to it.
+ * - Unified login / Business system user (starts with "EAA"), which Meta
+ *   requires for new apps: read the Instagram account assigned to the token.
+ *   These tokens don't expire.
  */
 async function instagramFollowers(token: string): Promise<number> {
   if (!token.startsWith("EAA")) {
@@ -132,19 +132,18 @@ async function instagramFollowers(token: string): Promise<number> {
     return data.followers_count;
   }
 
-  const url = new URL("https://graph.facebook.com/v21.0/me/accounts");
-  url.searchParams.set("fields", "instagram_business_account{followers_count}");
+  const url = new URL("https://graph.facebook.com/v21.0/me/assigned_instagram_accounts");
+  url.searchParams.set("fields", "username,followers_count");
   url.searchParams.set("access_token", token);
   const data = (await getJson(url.toString())) as {
-    data: { instagram_business_account?: { followers_count: number } }[];
+    data: { username: string; followers_count?: number }[];
   };
-  const account = data.data.find((page) => page.instagram_business_account);
-  if (!account?.instagram_business_account) {
-    throw new Error(
-      "no Facebook Page with a linked Instagram account is assigned to this token"
-    );
+  const account =
+    data.data.find((a) => a.username === INSTAGRAM_USERNAME) ?? data.data[0];
+  if (account?.followers_count === undefined) {
+    throw new Error("no Instagram account is assigned to this token");
   }
-  return account.instagram_business_account.followers_count;
+  return account.followers_count;
 }
 
 async function threadsFollowers(token: string): Promise<number> {
