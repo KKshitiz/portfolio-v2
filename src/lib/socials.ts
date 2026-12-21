@@ -12,6 +12,14 @@ import stats from "../../content/social-stats.json";
 
 export type SocialPlatform = "instagram" | "youtube" | "threads" | "linkedin" | "github" | "x";
 
+/** An extra number for a platform's card, e.g. total views on YouTube. */
+export type SocialDetail = {
+  label: string;
+  value: number;
+  /** "total" = all time, "30d" = posts from the last 30 days. */
+  period: "total" | "30d";
+};
+
 export type Social = {
   platform: SocialPlatform;
   label: string;
@@ -20,9 +28,11 @@ export type Social = {
   followers?: number;
   /** "auto" when the count comes from the daily stats job. */
   followersSource?: "auto" | "manual";
+  /** Extra numbers from the daily stats job. Empty when there are none. */
+  details: SocialDetail[];
 };
 
-const CURATED: Social[] = [
+const CURATED: Omit<Social, "details">[] = [
   {
     platform: "instagram",
     label: "Instagram",
@@ -65,7 +75,15 @@ const autoFollowers = stats.followers as Partial<
   Record<SocialPlatform, number>
 >;
 
-export const SOCIALS: Social[] = CURATED.map((social) => {
+const autoDetails = ((stats as { details?: unknown }).details ?? {}) as Partial<
+  Record<SocialPlatform, SocialDetail[]>
+>;
+
+export const SOCIALS: Social[] = CURATED.map((curated) => {
+  const social: Social = {
+    ...curated,
+    details: autoDetails[curated.platform] ?? [],
+  };
   const auto = autoFollowers[social.platform];
   if (auto !== undefined) {
     return { ...social, followers: auto, followersSource: "auto" };

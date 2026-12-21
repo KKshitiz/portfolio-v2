@@ -64,7 +64,7 @@ export default function Home() {
                 href={social.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex items-center gap-3 rounded-lg border border-border px-4 py-3 transition-colors hover:border-muted hover:bg-card"
+                className="group flex h-full items-center gap-3 rounded-lg border border-border px-4 py-3 transition-colors hover:border-muted hover:bg-card"
               >
                 <SocialIcon
                   platform={social.platform}
@@ -74,6 +74,21 @@ export default function Home() {
                 <span className="flex min-w-0 flex-col">
                   <span className="text-sm text-foreground">{social.label}</span>
                   <span className="truncate text-xs text-subtle">{social.handle}</span>
+                  {social.details.length > 0 && (
+                    <span className="mt-1 truncate text-xs tabular-nums text-muted">
+                      {social.details
+                        .slice(0, 2)
+                        .map((d) => {
+                          const label = d.label.toLowerCase();
+                          // "1 posts" -> "1 post"
+                          return `${formatFollowers(d.value)} ${d.value === 1 ? label.replace(/s$/, "") : label}`;
+                        })
+                        .join(" · ")}
+                      {social.details.every((d) => d.period === "30d") && (
+                        <span className="text-subtle"> · 30d</span>
+                      )}
+                    </span>
+                  )}
                 </span>
                 <span className="ml-auto flex items-center gap-2 text-xs text-subtle">
                   {social.followers !== undefined && (

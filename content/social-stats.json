@@ -1,8 +1,75 @@
 {
-  "updatedAt": "2026-12-21T12:38:57.943Z",
+  "updatedAt": "2026-12-21T12:50:17.576Z",
   "followers": {
     "github": 137,
     "youtube": 110
+  },
+  "details": {
+    "github": [
+      {
+        "label": "Stars",
+        "value": 421,
+        "period": "total"
+      },
+      {
+        "label": "Public repos",
+        "value": 61,
+        "period": "total"
+      }
+    ],
+    "youtube": [
+      {
+        "label": "Total views",
+        "value": 80404,
+        "period": "total"
+      },
+      {
+        "label": "Videos",
+        "value": 20,
+        "period": "total"
+      }
+    ],
+    "threads": [
+      {
+        "label": "Views",
+        "value": 60284,
+        "period": "30d"
+      },
+      {
+        "label": "Likes",
+        "value": 527,
+        "period": "30d"
+      },
+      {
+        "label": "Reposts",
+        "value": 36,
+        "period": "30d"
+      }
+    ],
+    "instagram": [
+      {
+        "label": "Views",
+        "value": 2845603,
+        "period": "30d"
+      },
+      {
+        "label": "Likes",
+        "value": 71157,
+        "period": "30d"
+      },
+      {
+        "label": "Saves",
+        "value": 85988,
+        "period": "30d"
+      }
+    ],
+    "x": [
+      {
+        "label": "Posts",
+        "value": 1,
+        "period": "30d"
+      }
+    ]
   },
   "last30Days": {
     "posts": 25,

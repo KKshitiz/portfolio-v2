@@ -91,7 +91,8 @@ export default function SocialsPage() {
           <>Not updated yet.</>
         )}{" "}
         Counts marked &ldquo;updated daily&rdquo; come straight from each
-        platform&apos;s API.
+        platform&apos;s API. Last-30-day numbers for Instagram, Threads and X
+        come from Buffer and cover posts published in that window.
       </p>
     </div>
   );
@@ -117,13 +118,13 @@ function SectionHeading({
 }
 
 function FollowerTile({ social }: { social: Social }) {
-  const { followers, followersSource } = social;
+  const { followers, followersSource, details } = social;
   return (
     <a
       href={social.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex flex-col gap-4 rounded-lg border border-border px-4 py-4 hover:border-muted hover:bg-card transition-colors"
+      className="group flex h-full flex-col gap-4 rounded-lg border border-border px-4 py-4 hover:border-muted hover:bg-card transition-colors"
     >
       <span className="flex items-center gap-3">
         <SocialIcon
@@ -155,13 +156,42 @@ function FollowerTile({ social }: { social: Social }) {
         )}
         <span className="text-xs text-subtle">
           {followersSource === "auto"
-            ? "updated daily"
+            ? "followers, updated daily"
             : followersSource === "manual"
-              ? "updated by hand"
-              : "not tracked yet"}
+              ? "followers, updated by hand"
+              : "followers not tracked yet"}
         </span>
       </span>
+      {details.length > 0 && <DetailGrid details={details} />}
     </a>
+  );
+}
+
+/** The extra numbers under a platform's follower count. */
+function DetailGrid({ details }: { details: Social["details"] }) {
+  const recent = details.every((d) => d.period === "30d");
+  return (
+    <div className="border-t border-border pt-3">
+      <p className="text-[0.68rem] uppercase tracking-[0.12em] text-subtle mb-2">
+        {recent ? "Last 30 days" : "All time"}
+      </p>
+      <dl className="grid grid-cols-3 gap-3">
+        {details.slice(0, 3).map((detail) => (
+          <div key={detail.label} className="flex flex-col gap-0.5 min-w-0">
+            <dd
+              className="font-serif text-lg tracking-tight tabular-nums text-foreground"
+              title={exact.format(detail.value)}
+            >
+              {formatFollowers(detail.value)}
+            </dd>
+            <dt className="order-first text-xs text-subtle truncate">
+              {detail.label}
+              {!recent && detail.period === "30d" && " (30d)"}
+            </dt>
+          </div>
+        ))}
+      </dl>
+    </div>
   );
 }
 

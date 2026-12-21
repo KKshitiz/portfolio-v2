@@ -15,9 +15,15 @@ const OUT = new URL("../content/social-stats.json", import.meta.url);
 const GITHUB_USER = "KKshitiz";
 const YOUTUBE_HANDLE = "@KshitizKamal";
 
+type Platform = "github" | "youtube" | "instagram" | "threads" | "x";
+
+/** One extra number shown on a platform's card, e.g. total views. */
+type Detail = { label: string; value: number; period: "total" | "30d" };
+
 type Stats = {
   updatedAt: string | null;
   followers: Partial<Record<"github" | "youtube" | "instagram", number>>;
+  details?: Partial<Record<Platform, Detail[]>>;
   last30Days: {
     posts: number;
     likes: number;
@@ -42,32 +48,71 @@ async function getJson(url: string, init?: RequestInit): Promise<unknown> {
   return res.json();
 }
 
-async function githubFollowers(): Promise<number> {
+function githubHeaders(): Record<string, string> {
   const headers: Record<string, string> = {
     Accept: "application/vnd.github+json",
   };
   if (process.env.GITHUB_TOKEN) {
     headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   }
-  const data = (await getJson(`https://api.github.com/users/${GITHUB_USER}`, {
-    headers,
-  })) as { followers: number };
-  return data.followers;
+  return headers;
 }
 
-async function youtubeSubscribers(key: string): Promise<number> {
+async function github(): Promise<{ followers: number; details: Detail[] }> {
+  const headers = githubHeaders();
+  const user = (await getJson(`https://api.github.com/users/${GITHUB_USER}`, {
+    headers,
+  })) as { followers: number; public_repos: number };
+
+  // Stars across the repos I own (forks don't count).
+  let stars = 0;
+  for (let page = 1; page <= 10; page++) {
+    const repos = (await getJson(
+      `https://api.github.com/users/${GITHUB_USER}/repos?type=owner&per_page=100&page=${page}`,
+      { headers }
+    )) as { fork: boolean; stargazers_count: number }[];
+    for (const repo of repos) {
+      if (!repo.fork) stars += repo.stargazers_count;
+    }
+    if (repos.length < 100) break;
+  }
+
+  return {
+    followers: user.followers,
+    details: [
+      { label: "Stars", value: stars, period: "total" },
+      { label: "Public repos", value: user.public_repos, period: "total" },
+    ],
+  };
+}
+
+async function youtube(
+  key: string
+): Promise<{ subscribers: number; details: Detail[] }> {
   const url = new URL("https://www.googleapis.com/youtube/v3/channels");
   url.searchParams.set("part", "statistics");
   url.searchParams.set("forHandle", YOUTUBE_HANDLE);
   url.searchParams.set("key", key);
   const data = (await getJson(url.toString())) as {
-    items?: { statistics: { subscriberCount?: string } }[];
+    items?: {
+      statistics: {
+        subscriberCount?: string;
+        viewCount?: string;
+        videoCount?: string;
+      };
+    }[];
   };
-  const count = data.items?.[0]?.statistics.subscriberCount;
-  if (count === undefined) {
+  const statistics = data.items?.[0]?.statistics;
+  if (statistics?.subscriberCount === undefined) {
     throw new Error("channel not found or subscriber count hidden");
   }
-  return Number(count);
+  return {
+    subscribers: Number(statistics.subscriberCount),
+    details: [
+      { label: "Total views", value: Number(statistics.viewCount ?? 0), period: "total" },
+      { label: "Videos", value: Number(statistics.videoCount ?? 0), period: "total" },
+    ],
+  };
 }
 
 async function instagramFollowers(token: string): Promise<number> {
@@ -93,8 +138,63 @@ async function buffer<T>(key: string, query: string): Promise<T> {
   return data.data as T;
 }
 
-/** Totals over the last 30 days, across every channel connected to Buffer. */
-async function bufferLast30Days(key: string): Promise<Stats["last30Days"]> {
+type Aggregate = {
+  metrics: { type: string; value: number }[];
+  metricsUpdatedAt: string | null;
+};
+
+/** Post metrics over the last 30 days, for some channels or all of them. */
+async function bufferAggregate(
+  key: string,
+  orgId: string,
+  channelIds?: string[]
+): Promise<Aggregate> {
+  const end = new Date();
+  // The free plan only allows windows starting within the last 31 days.
+  const start = new Date(end.getTime() - 30 * 24 * 60 * 60 * 1000);
+  const { aggregatedPostMetrics } = await buffer<{
+    aggregatedPostMetrics: Aggregate;
+  }>(
+    key,
+    `query {
+      aggregatedPostMetrics(input: {
+        organizationId: ${JSON.stringify(orgId)}
+        startDateTime: ${JSON.stringify(start.toISOString())}
+        endDateTime: ${JSON.stringify(end.toISOString())}
+        ${channelIds ? `channelIds: ${JSON.stringify(channelIds)}` : ""}
+      }) {
+        metrics { type value }
+        metricsUpdatedAt
+      }
+    }`
+  );
+  return aggregatedPostMetrics;
+}
+
+/** Which Buffer metrics to show on each platform's card, in order. */
+const BUFFER_CARD_METRICS: Record<string, { platform: Platform; metrics: [string, string][] }> = {
+  instagram: {
+    platform: "instagram",
+    metrics: [["views", "Views"], ["reactions", "Likes"], ["saves", "Saves"]],
+  },
+  threads: {
+    platform: "threads",
+    metrics: [["views", "Views"], ["reactions", "Likes"], ["reposts", "Reposts"]],
+  },
+  twitter: {
+    platform: "x",
+    metrics: [["postCount", "Posts"], ["impressions", "Impressions"], ["reactions", "Likes"]],
+  },
+};
+
+/**
+ * Totals over the last 30 days across every channel connected to Buffer,
+ * plus a few per-channel numbers for the platform cards.
+ */
+async function bufferStats(key: string): Promise<{
+  last30Days: Stats["last30Days"];
+  details: Partial<Record<Platform, Detail[]>>;
+}> {
   let orgId = process.env.BUFFER_ORG_ID;
   if (!orgId) {
     const { account } = await buffer<{
@@ -104,37 +204,34 @@ async function bufferLast30Days(key: string): Promise<Stats["last30Days"]> {
     if (!orgId) throw new Error("no Buffer organization found");
   }
 
-  const end = new Date();
-  // The free plan only allows windows starting within the last 31 days.
-  const start = new Date(end.getTime() - 30 * 24 * 60 * 60 * 1000);
+  const { channels } = await buffer<{
+    channels: { id: string; service: string }[];
+  }>(key, `query { channels(input: { organizationId: ${JSON.stringify(orgId)} }) { id service } }`);
 
-  const { aggregatedPostMetrics } = await buffer<{
-    aggregatedPostMetrics: {
-      metrics: { type: string; value: number }[];
-      metricsUpdatedAt: string | null;
-    };
-  }>(
-    key,
-    `query {
-      aggregatedPostMetrics(input: {
-        organizationId: ${JSON.stringify(orgId)}
-        startDateTime: ${JSON.stringify(start.toISOString())}
-        endDateTime: ${JSON.stringify(end.toISOString())}
-      }) {
-        metrics { type value }
-        metricsUpdatedAt
-      }
-    }`
-  );
+  const total = await bufferAggregate(key, orgId);
+  const metric = (agg: Aggregate, type: string) =>
+    agg.metrics.find((m) => m.type === type)?.value;
 
-  const metric = (type: string) =>
-    aggregatedPostMetrics.metrics.find((m) => m.type === type)?.value ?? 0;
+  const details: Partial<Record<Platform, Detail[]>> = {};
+  for (const channel of channels) {
+    const card = BUFFER_CARD_METRICS[channel.service];
+    if (!card) continue;
+    const agg = await bufferAggregate(key, orgId, [channel.id]);
+    // Leave out zeros and metrics the network doesn't report.
+    details[card.platform] = card.metrics.flatMap(([type, label]) => {
+      const value = metric(agg, type);
+      return value ? [{ label, value, period: "30d" as const }] : [];
+    });
+  }
 
   return {
-    posts: metric("postCount"),
-    likes: metric("reactions"),
-    comments: metric("comments"),
-    metricsUpdatedAt: aggregatedPostMetrics.metricsUpdatedAt,
+    last30Days: {
+      posts: metric(total, "postCount") ?? 0,
+      likes: metric(total, "reactions") ?? 0,
+      comments: metric(total, "comments") ?? 0,
+      metricsUpdatedAt: total.metricsUpdatedAt,
+    },
+    details,
   };
 }
 
@@ -149,7 +246,7 @@ async function attempt<T>(
   }
   try {
     const value = await run();
-    console.log(`✓ ${label}:`, value);
+    console.log(`✓ ${label}:`, JSON.stringify(value));
     return value;
   } catch (error) {
     console.warn(`✗ ${label}: ${(error as Error).message}; keeping previous value`);
@@ -160,28 +257,31 @@ async function attempt<T>(
 const env = process.env;
 const previous = readPrevious();
 
-const [github, youtube, instagram, last30Days] = await Promise.all([
-  attempt("GitHub followers", true, githubFollowers),
-  attempt("YouTube subscribers", !!env.YOUTUBE_API_KEY, () =>
-    youtubeSubscribers(env.YOUTUBE_API_KEY!)
-  ),
+const [gh, yt, instagram, buf] = await Promise.all([
+  attempt("GitHub", true, github),
+  attempt("YouTube", !!env.YOUTUBE_API_KEY, () => youtube(env.YOUTUBE_API_KEY!)),
   attempt("Instagram followers", !!env.INSTAGRAM_TOKEN, () =>
     instagramFollowers(env.INSTAGRAM_TOKEN!)
   ),
-  attempt("Buffer last 30 days", !!env.BUFFER_API_KEY, () =>
-    bufferLast30Days(env.BUFFER_API_KEY!)
-  ),
+  attempt("Buffer", !!env.BUFFER_API_KEY, () => bufferStats(env.BUFFER_API_KEY!)),
 ]);
 
 const next: Stats = {
   updatedAt: previous.updatedAt,
   followers: {
     ...previous.followers,
-    ...(github !== undefined && { github }),
-    ...(youtube !== undefined && { youtube }),
+    ...(gh && { github: gh.followers }),
+    ...(yt && { youtube: yt.subscribers }),
     ...(instagram !== undefined && { instagram }),
   },
-  last30Days: last30Days ?? previous.last30Days,
+  // Per platform: a source that failed keeps its previous numbers.
+  details: {
+    ...previous.details,
+    ...(gh && { github: gh.details }),
+    ...(yt && { youtube: yt.details }),
+    ...buf?.details,
+  },
+  last30Days: buf?.last30Days ?? previous.last30Days,
 };
 
 // Only bump the timestamp when a number actually changed, so the daily
