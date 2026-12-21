@@ -1,4 +1,4 @@
-import { Github, Instagram, Linkedin, Youtube } from "lucide-react";
+import { AtSign, Github, Instagram, Linkedin, Youtube } from "lucide-react";
 import type { SocialPlatform } from "@/lib/socials";
 
 function XLogo({ size = 16, className }: { size?: number; className?: string }) {
@@ -19,6 +19,7 @@ function XLogo({ size = 16, className }: { size?: number; className?: string }) 
 const ICONS = {
   instagram: Instagram,
   youtube: Youtube,
+  threads: AtSign,
   linkedin: Linkedin,
   github: Github,
   x: XLogo,

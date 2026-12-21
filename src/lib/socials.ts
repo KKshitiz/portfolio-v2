@@ -5,7 +5,7 @@
  * `followers` is optional and curated by hand (no APIs, no cost):
  * update the number whenever you like, or leave it out to hide it.
  */
-export type SocialPlatform = "instagram" | "youtube" | "linkedin" | "github" | "x";
+export type SocialPlatform = "instagram" | "youtube" | "threads" | "linkedin" | "github" | "x";
 
 export type Social = {
   platform: SocialPlatform;
@@ -29,6 +29,12 @@ export const SOCIALS: Social[] = [
     url: "https://www.youtube.com/@KshitizKamal",
   },
   {
+    platform: "threads",
+    label: "Threads",
+    handle: "@kshitiz.kamal",
+    url: "https://www.threads.net/@kshitiz.kamal",
+  },
+  {
     platform: "linkedin",
     label: "LinkedIn",
     handle: "kshitiz-kamal",
@@ -43,8 +49,8 @@ export const SOCIALS: Social[] = [
   {
     platform: "x",
     label: "X",
-    handle: "@KKshitiz",
-    url: "https://x.com/KKshitiz",
+    handle: "@thekshitizkamal",
+    url: "https://x.com/thekshitizkamal",
   },
 ];
 
