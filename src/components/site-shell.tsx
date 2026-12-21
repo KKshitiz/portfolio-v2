@@ -1,11 +1,7 @@
-import { Github, Twitter } from "lucide-react";
 import Link from "next/link";
 import { NavLinks } from "@/components/nav-links";
-
-const SOCIAL_LINKS = [
-  { icon: Github, link: "https://github.com/KKshitiz", label: "GitHub" },
-  { icon: Twitter, link: "https://twitter.com/KKshitiz", label: "Twitter" },
-];
+import { SocialIcon } from "@/components/social-icon";
+import { SOCIALS } from "@/lib/socials";
 
 /**
  * Site chrome. Shared by the (site) route group layout and the root
@@ -28,22 +24,22 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 
         <main className="flex-1 pb-16">{children}</main>
 
-        <footer className="flex items-center justify-between py-8 text-sm text-muted border-t border-border">
+        <footer className="flex flex-col-reverse items-start gap-4 sm:flex-row sm:items-center sm:justify-between py-8 text-sm text-muted border-t border-border">
           <span>&copy; {new Date().getFullYear()} Kshitiz Kamal</span>
           <nav
             aria-label="Social navigation"
             className="flex items-center gap-4"
           >
-            {SOCIAL_LINKS.map((social) => (
+            {SOCIALS.map((social) => (
               <a
-                href={social.link}
-                key={social.label}
+                href={social.url}
+                key={social.platform}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={social.label}
                 className="text-muted hover:text-foreground transition-colors"
               >
-                <social.icon size={17} />
+                <SocialIcon platform={social.platform} size={17} />
               </a>
             ))}
           </nav>

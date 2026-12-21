@@ -2,6 +2,8 @@ import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { getAllBlogPosts, getAllProjects, getReadingTime } from "@/lib/content";
 import { formatDate } from "@/lib/format";
+import { SOCIALS, formatFollowers } from "@/lib/socials";
+import { SocialIcon } from "@/components/social-icon";
 
 export default function Home() {
   const recentPosts = getAllBlogPosts().slice(0, 3);
@@ -19,6 +21,52 @@ export default function Home() {
           Full-stack developer working across mobile and web. I build useful
           software and write about the craft of making things.
         </p>
+      </section>
+
+      <section aria-labelledby="socials-heading">
+        <h2
+          id="socials-heading"
+          className="text-xs uppercase tracking-[0.14em] text-subtle mb-5"
+        >
+          Find me on
+        </h2>
+        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          {SOCIALS.map((social) => (
+            <li key={social.platform}>
+              <a
+                href={social.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center gap-3 rounded-lg border border-border px-4 py-3 hover:border-muted hover:bg-card transition-colors"
+              >
+                <SocialIcon
+                  platform={social.platform}
+                  size={18}
+                  className="shrink-0 text-muted group-hover:text-foreground transition-colors"
+                />
+                <span className="flex flex-col min-w-0">
+                  <span className="text-sm text-foreground">
+                    {social.label}
+                  </span>
+                  <span className="text-xs text-subtle truncate">
+                    {social.handle}
+                  </span>
+                </span>
+                <span className="ml-auto flex items-center gap-2 text-xs text-subtle">
+                  {social.followers !== undefined && (
+                    <span className="tabular-nums">
+                      {formatFollowers(social.followers)}
+                    </span>
+                  )}
+                  <ArrowUpRight
+                    size={13}
+                    className="group-hover:text-foreground transition-colors"
+                  />
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {recentPosts.length > 0 && (
