@@ -1,0 +1,57 @@
+# Orange Health report, sample collected 1 Jul 2025, 1:54 PM (not fasting).
+# Reference ranges are the report's own. Converted to the catalogue's units:
+# WBC 4730 cells/mm³ → 4.73 ×10³/µL; T3 1.10 ng/mL → 110 ng/dL (ref 0.97–1.69 ng/mL).
+date: "2025-07-01"
+lab: Orange Health
+fasting: false
+results:
+  # Heart
+  - { marker: total_cholesterol, value: 137, unit: mg/dL, refHigh: 200 }
+  - { marker: ldl, value: 55, unit: mg/dL, refHigh: 100 }
+  - { marker: hdl, value: 49, unit: mg/dL, refLow: 50 }
+  - { marker: triglycerides, value: 167, unit: mg/dL, refHigh: 150 }
+  - { marker: vldl, value: 33, unit: mg/dL, refHigh: 30 }
+  - { marker: non_hdl, value: 88, unit: mg/dL, refHigh: 130 }
+  # Metabolism
+  - { marker: hba1c, value: 4.9, unit: "%", refHigh: 5.7 }
+  - { marker: avg_glucose, value: 94, unit: mg/dL, refHigh: 117 }
+  - { marker: glucose_random, value: 75, unit: mg/dL, refLow: 70, refHigh: 140 }
+  - { marker: uric_acid, value: 4.8, unit: mg/dL, refLow: 3.5, refHigh: 8.5 }
+  # Liver
+  - { marker: bilirubin_total, value: 1.72, unit: mg/dL, refLow: 0.2, refHigh: 1.3 }
+  - { marker: ast, value: 24, unit: U/L, refLow: 17, refHigh: 49 }
+  - { marker: alt, value: 35, unit: U/L, refHigh: 50 }
+  - { marker: alp, value: 83, unit: U/L, refLow: 38, refHigh: 126 }
+  - { marker: ggt, value: 17, unit: U/L, refLow: 15, refHigh: 73 }
+  - { marker: total_protein, value: 7.4, unit: g/dL, refLow: 6, refHigh: 8.3 }
+  - { marker: albumin, value: 4.91, unit: g/dL, refLow: 3.5, refHigh: 5 }
+  # Kidneys
+  - { marker: creatinine, value: 0.8, unit: mg/dL, refLow: 0.66, refHigh: 1.25 }
+  - { marker: urea, value: 28, unit: mg/dL, refLow: 19, refHigh: 43 }
+  - { marker: bun, value: 13.1, unit: mg/dL, refLow: 6, refHigh: 20 }
+  - { marker: egfr, value: 127, unit: mL/min/1.73m², refLow: 90 }
+  - { marker: sodium, value: 141, unit: mmol/L, refLow: 137, refHigh: 145 }
+  - { marker: potassium, value: 4.6, unit: mmol/L, refLow: 3.5, refHigh: 5.5 }
+  # Blood
+  - { marker: hemoglobin, value: 16.1, unit: g/dL, refLow: 13, refHigh: 17 }
+  - { marker: rbc, value: 5.08, unit: ×10⁶/µL, refLow: 4.5, refHigh: 5.5 }
+  - { marker: hematocrit, value: 47.8, unit: "%", refLow: 40, refHigh: 50 }
+  - { marker: mcv, value: 94, unit: fL, refLow: 83, refHigh: 101 }
+  - { marker: wbc, value: 4.73, unit: ×10³/µL, refLow: 4, refHigh: 10 }
+  - { marker: neutrophils, value: 49.8, unit: "%", refLow: 40, refHigh: 80 }
+  - { marker: lymphocytes, value: 42.4, unit: "%", refLow: 20, refHigh: 40 }
+  - { marker: platelets, value: 150, unit: ×10³/µL, refLow: 150, refHigh: 450 }
+  # Iron
+  - { marker: iron, value: 191, unit: µg/dL, refLow: 49, refHigh: 181 }
+  - { marker: tsat, value: 57.7, unit: "%", refLow: 16, refHigh: 55 }
+  - { marker: tibc, value: 331, unit: µg/dL, refLow: 261, refHigh: 462 }
+  # Thyroid
+  - { marker: tsh, value: 4.717, unit: µIU/mL, refLow: 0.4, refHigh: 4.049 }
+  - { marker: t3_total, value: 110, unit: ng/dL, refLow: 97, refHigh: 169 }
+  - { marker: t4_total, value: 5.54, unit: µg/dL, refLow: 5.53, refHigh: 11 }
+  # Vitamins
+  - { marker: vitamin_b12, value: 280, unit: pg/mL, refLow: 239, refHigh: 931 }
+  - { marker: vitamin_d, value: 50, unit: ng/mL, refLow: 30, refHigh: 100 }
+  # Inflammation
+  - { marker: crp, value: 5, qualifier: "<", unit: mg/L, refHigh: 10 }
+  - { marker: esr, value: 5, unit: mm/hr, refHigh: 10 }

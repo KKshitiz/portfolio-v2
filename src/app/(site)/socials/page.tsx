@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import type { Metadata } from "next";
 import { ArrowUpRight } from "lucide-react";
 import { SocialIcon } from "@/components/social-icon";
@@ -36,13 +37,12 @@ export default function SocialsPage() {
 
   return (
     <div className="flex flex-col gap-14">
-      <header>
-        <h1 className="font-serif text-4xl tracking-tight mb-4">Socials</h1>
-        <p className="text-muted leading-relaxed max-w-xl">
-          Where I post about homelabs, smart home, DIY and Raspberry Pi, and
-          how it&apos;s going. Numbers refresh automatically once a day.
-        </p>
-      </header>
+      <PageHeader
+        section="/socials"
+        label={`Socials · ${SOCIALS.length} profiles`}
+        title="Socials"
+        intro="Where I post about homelabs, smart home, DIY and Raspberry Pi, and how it's going."
+      />
 
       <section aria-labelledby="followers-heading">
         <SectionHeading id="followers-heading" title="Followers">

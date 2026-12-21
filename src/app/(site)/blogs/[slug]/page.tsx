@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
+import { rise } from "@/components/page-header";
 import { getAllBlogPosts, getBlogPost, getReadingTime } from "@/lib/content";
 import { formatDate } from "@/lib/format";
 
@@ -44,40 +45,64 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     notFound();
   }
 
-  const { title, date, tags } = post.frontmatter;
+  const { title, date, tags, description } = post.frontmatter;
 
   return (
     <article>
       <Link
         href="/blogs"
-        className="inline-flex items-center gap-1.5 text-sm text-subtle hover:text-foreground transition-colors mb-10"
+        className="rise mb-12 inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 font-mono text-[0.7rem] uppercase tracking-wider text-subtle transition-colors hover:border-[var(--border-strong)] hover:text-foreground"
       >
-        <ArrowLeft size={14} />
+        <ArrowLeft size={13} />
         Writing
       </Link>
 
-      <header className="mb-10">
-        <h1 className="font-serif text-3xl sm:text-4xl tracking-tight leading-tight mb-4">
+      <header className="mb-12 border-b border-border pb-10">
+        <p className="kicker rise" style={rise(1)}>
+          <b>Essay</b>&nbsp;&nbsp;
+          {formatDate(date, { year: "numeric", month: "long", day: "numeric" })}
+          &nbsp;·&nbsp;{getReadingTime(post.content)} min read
+        </p>
+        <h1
+          className="rise mt-5 font-serif text-[clamp(2.4rem,6vw,3.75rem)] leading-[1.02] tracking-[-0.03em]"
+          style={rise(2)}
+        >
           {title}
         </h1>
-        <div className="flex items-center gap-2 text-sm text-subtle">
-          <time dateTime={date}>
-            {formatDate(date, {
-              year: "numeric",
-              month: "long",
-              day: "numeric",
-            })}
-          </time>
-          <span aria-hidden="true">·</span>
-          <span>{getReadingTime(post.content)} min read</span>
-        </div>
+        {description && (
+          <p className="rise mt-5 font-serif text-xl italic leading-snug text-muted sm:text-2xl" style={rise(3)}>
+            {description}
+          </p>
+        )}
         {/* Guarded: Keystatic omits `tags` entirely when the list is empty. */}
         {tags && tags.length > 0 && (
-          <p className="mt-3 text-xs text-subtle">{tags.join(" · ")}</p>
+          <ul className="rise mt-6 flex flex-wrap gap-1.5" style={rise(4)}>
+            {tags.map((tag) => (
+              <li
+                key={tag}
+                className="rounded-full border border-border px-2.5 py-0.5 font-mono text-[0.68rem] text-subtle"
+              >
+                {tag}
+              </li>
+            ))}
+          </ul>
         )}
       </header>
 
-      <MarkdownRenderer content={post.content} />
+      <div className="rise" style={rise(5)}>
+        <MarkdownRenderer content={post.content} />
+      </div>
+
+      <footer className="mt-16">
+        <Link href="/blogs" className="tile tile-link group">
+          <p className="kicker">
+            <b>01</b>&nbsp;&nbsp;Keep reading
+          </p>
+          <p className="mt-3 font-serif text-2xl tracking-tight transition-colors group-hover:text-highlight">
+            All writing →
+          </p>
+        </Link>
+      </footer>
     </article>
   );
 }

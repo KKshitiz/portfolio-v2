@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { MicroList } from "@/components/micro-list";
+import { PageHeader } from "@/components/page-header";
 import { getAllMicroPosts, getTagCounts } from "@/lib/content";
 
 export const metadata: Metadata = {
@@ -13,11 +14,13 @@ export default function MicroPage() {
   const tags = getTagCounts(posts);
 
   return (
-    <section>
-      <header className="mb-10">
-        <h1 className="font-serif text-4xl tracking-tight mb-3">Micro</h1>
-        <p className="text-muted">Short thoughts and quick updates.</p>
-      </header>
+    <section data-wide>
+      <PageHeader
+        section="/micro"
+        label="Micro · the notebook"
+        title="Micro"
+        intro="Short thoughts and quick updates."
+      />
 
       {posts.length === 0 ? (
         <p className="text-muted">Nothing here yet.</p>

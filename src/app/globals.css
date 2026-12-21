@@ -3,18 +3,25 @@
 @tailwind utilities;
 
 :root {
-  --background: #0b0b0d;
-  --foreground: #e8e8ea;
-  --muted: #8f8f99;
-  --subtle: #6b6b75;
-  --border: #22222a;
-  --accent: #2a2a33;
-  --card: #141419;
-  --link: #a8c7fa;
+  /* Warm "ink on dark paper" palette with one vermilion highlight. */
+  --background: #11100e;
+  --foreground: #efe8dc;
+  --muted: #a69e90;
+  --subtle: #7d766b;
+  --border: #2b2823;
+  --border-strong: #3d3831;
+  --accent: #262320;
+  --card: #191714;
+  --card-hover: #1f1d19;
+  --link: #f2825a;
+  --highlight: #f2825a;
 }
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* Always reserve the scrollbar's width, so moving between a short page and
+     a long one doesn't nudge the centred layout sideways. */
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -26,8 +33,77 @@ body {
 }
 
 ::selection {
-  background: #2f3b52;
-  color: #f5f5f7;
+  background: #f2825a;
+  color: #11100e;
+}
+
+/* Faint film grain over the whole page so dark surfaces read as paper,
+   not flat fills. Fixed and non-interactive. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Pages read in a narrow column; a page root marked data-wide (the bento
+   home) uses the full shell width instead. */
+.site-main > :not([data-wide]) {
+  max-width: 42rem;
+  margin-inline: auto;
+}
+
+/* --- Bento tiles ---------------------------------------------------------- */
+
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  background: var(--card);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 1px 2px rgb(0 0 0 / 0.3);
+  padding: 1.5rem;
+  transition: border-color 0.2s, background-color 0.2s, transform 0.2s;
+}
+
+a.tile:hover,
+.tile-link:hover {
+  border-color: var(--border-strong);
+  background: var(--card-hover);
+  transform: translateY(-2px);
+}
+
+.kicker {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--subtle);
+}
+
+.kicker b {
+  font-weight: 500;
+  color: var(--highlight);
+}
+
+/* Staggered entrance: set --i on each element for its place in the queue. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+.rise {
+  animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: none; }
+  .tile, a.tile:hover, .tile-link:hover { transition: none; transform: none; }
 }
 
 /* --- Editorial prose ------------------------------------------------------ */
@@ -76,7 +152,7 @@ body {
 }
 
 .prose a:hover {
-  color: #cfe0ff;
+  color: #ffb08f;
 }
 
 .prose strong {
@@ -95,7 +171,7 @@ body {
 .prose blockquote {
   font-family: var(--font-newsreader), Georgia, serif;
   font-size: 1.1em;
-  border-left: 2px solid var(--accent);
+  border-left: 2px solid var(--highlight);
   padding-left: 1.1em;
   margin: 1.8em 0;
   color: var(--muted);
@@ -139,6 +215,7 @@ body {
   font-family: var(--font-geist-mono), monospace;
   font-size: 0.85em;
   background: var(--accent);
+  color: #f3c9b5;
   padding: 0.15em 0.4em;
   border-radius: 4px;
 }
@@ -232,6 +309,37 @@ body {
   text-decoration: none;
 }
 
+/* Opening paragraph of an essay or the about page: larger, with a drop cap. */
+.prose-lead > p:first-child,
+article .prose > p:first-of-type {
+  font-size: 1.15em;
+}
+
+.prose-lead > p:first-child::first-letter,
+article .prose > p:first-of-type::first-letter {
+  float: left;
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 3.6em;
+  line-height: 0.85;
+  padding: 0.08em 0.12em 0 0;
+  color: var(--highlight);
+}
+
+/* A single micro note reads as a pull quote, without the essay drop cap. */
+article .micro-note .prose p {
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 1.6rem;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.micro-note .prose > p:first-of-type::first-letter {
+  float: none;
+  font-size: inherit;
+  padding: 0;
+  color: inherit;
+}
+
 /* --- Syntax highlighting -------------------------------------------------- */
 
 .hljs {
@@ -263,3 +371,113 @@ body {
 .hljs-template-variable { color: #f08a8a !important; }
 
 .hljs-params { color: #f5b478 !important; }
+
+/* --- Health page charts ---------------------------------------------------- */
+/* Colours validated with the dataviz palette checker against the page
+   background (#11100e): categorical slots for sleep stages, a one-hue blue
+   ramp for training load, fixed status colours for recovery bands. */
+
+:root {
+  --chart-grid: #25221e;
+  --chart-axis: #3b3731;
+  --series-1: #338ced;
+  --stage-deep: #338ced;
+  --stage-rem: #e76624;
+  --stage-light: #00a888;
+  --stage-awake: #d28e05;
+  --status-good: #0aac23;
+  --status-warning: #fbb315;
+  --status-critical: #dc3c3d;
+  --heat-0: #1d1b18;
+  --heat-1: #0e3d7e;
+  --heat-2: #1b64be;
+  --heat-3: #338ced;
+  --heat-4: #84b9f3;
+}
+
+/* Hover columns over a chart: a hairline appears under the pointer. */
+.chart-hit {
+  position: relative;
+  flex: 1 1 0;
+  outline: none;
+}
+
+.chart-hit::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: var(--muted);
+  opacity: 0;
+}
+
+.chart-hit:hover::after,
+.chart-hit:focus-visible::after,
+.chart-hit.is-synced::after,
+.chart-col.is-synced::after {
+  opacity: 0.6;
+}
+
+/* Day columns in bar charts; they get the same guide line when synced. */
+.chart-col {
+  position: relative;
+}
+
+.chart-col::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: var(--muted);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The same day hovered in another chart: show this chart's value above it. */
+.is-synced[data-value]::before {
+  content: attr(data-value);
+  position: absolute;
+  left: 50%;
+  top: 0;
+  z-index: 20;
+  transform: translate(-50%, 2px);
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.chart-mark.is-synced {
+  outline: 1.5px solid var(--foreground);
+  outline-offset: 1px;
+}
+
+/* Marks lift slightly when hovered. */
+.chart-mark {
+  transition: filter 0.12s;
+}
+
+.chart-mark:hover,
+[data-tip]:hover > .chart-mark,
+[data-tip]:focus-visible > .chart-mark {
+  filter: brightness(1.35);
+}
+
+.health-details > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.health-details > summary::-webkit-details-marker {
+  display: none;
+}

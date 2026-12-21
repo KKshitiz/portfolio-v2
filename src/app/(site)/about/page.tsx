@@ -1,4 +1,7 @@
+import { ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
+import { PageHeader, rise } from "@/components/page-header";
+import { RESUME_URL, SOCIAL_LINKS } from "@/lib/nav";
 
 export const metadata: Metadata = {
   title: "About",
@@ -9,10 +12,12 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <section>
-      <header className="mb-10">
-        <h1 className="font-serif text-4xl tracking-tight">About</h1>
-      </header>
-      <div className="prose">
+      <PageHeader
+        section="/about"
+        title="About"
+        intro="Full-stack developer, working across mobile and web."
+      />
+      <div className="prose prose-lead rise" style={rise(3)}>
         <p>
           Hi, I&apos;m Kshitiz Kamal &mdash; a full-stack developer who enjoys
           building useful software and writing about technology.
@@ -35,6 +40,33 @@ export default function AboutPage() {
           <a href="/projects">projects</a> page.
         </p>
       </div>
+
+      <ul className="rise mt-14 grid grid-cols-1 gap-3 sm:grid-cols-3" style={rise(4)}>
+        {[
+          { name: "Résumé", note: "PDF", link: RESUME_URL },
+          ...SOCIAL_LINKS.map((s) => ({ ...s, note: s.name === "GitHub" ? "Code" : "Posts" })),
+        ].map((item) => (
+          <li key={item.name}>
+            <a
+              href={item.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="tile group h-full"
+            >
+              <div className="flex items-start justify-between">
+                <span className="kicker">{item.note}</span>
+                <ArrowUpRight
+                  size={16}
+                  className="text-subtle transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-highlight"
+                />
+              </div>
+              <span className="mt-8 font-serif text-2xl tracking-tight transition-colors group-hover:text-highlight">
+                {item.name}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

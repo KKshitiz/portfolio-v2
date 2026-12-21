@@ -1,0 +1,11 @@
+# SAMPLE InBody scan (not real data)
+date: "2026-07-11"
+device: InBody 570
+weightKg: 72.9
+skeletalMuscleKg: 33.1
+bodyFatKg: 13.4
+bodyFatPct: 18.4
+leanMassKg: 59.5
+visceralFatLevel: 6
+bmrKcal: 1655
+score: 78

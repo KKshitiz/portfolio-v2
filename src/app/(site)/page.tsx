@@ -1,75 +1,85 @@
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { getAllBlogPosts, getAllProjects, getReadingTime } from "@/lib/content";
+import { HealthTile } from "@/components/home/health-tile";
+import {
+  getAllBlogPosts,
+  getAllMicroPosts,
+  getAllProjects,
+  getReadingTime,
+} from "@/lib/content";
 import { formatDate } from "@/lib/format";
 import { RECENT_ACTIVITY, SOCIALS, formatFollowers } from "@/lib/socials";
 import { SocialIcon } from "@/components/social-icon";
 
+// The health tile reads live data; match the hourly window /health uses.
+export const revalidate = 3600;
+
 export default function Home() {
-  const recentPosts = getAllBlogPosts().slice(0, 3);
-  const featuredProjects = getAllProjects().filter(
-    (project) => project.frontmatter.featured
-  );
+  const posts = getAllBlogPosts();
+  const [latestPost, ...olderPosts] = posts;
+  const latestNote = getAllMicroPosts()[0];
+  const featuredProjects = getAllProjects()
+    .filter((project) => project.frontmatter.featured)
+    .slice(0, 3);
 
   return (
-    <div className="flex flex-col gap-16">
-      <section className="pt-4">
-        <h1 className="font-serif text-4xl sm:text-5xl tracking-tight leading-[1.15] mb-5">
+    <div data-wide className="flex flex-col gap-14 sm:gap-20">
+      <section className="pt-6 sm:pt-12">
+        <p className="kicker rise mb-6">
+          <b>●</b>&nbsp; Full-stack developer · Mobile &amp; web
+        </p>
+        <h1
+          className="rise font-serif text-[clamp(2.9rem,9vw,6.5rem)] leading-[0.95] tracking-[-0.035em]"
+          style={{ "--i": 1 } as React.CSSProperties}
+        >
           Hi, I&apos;m Kshitiz.
+          <br />
+          <span className="italic text-muted">
+            I build useful software
+            <span className="text-highlight">.</span>
+          </span>
         </h1>
-        <p className="text-lg text-muted leading-relaxed max-w-xl">
-          Full-stack developer working across mobile and web. I build useful
-          software and write about the craft of making things.
+        <p
+          className="rise mt-8 max-w-xl text-lg leading-relaxed text-muted"
+          style={{ "--i": 2 } as React.CSSProperties}
+        >
+          I work across mobile and web, and write about the craft of making
+          things.
         </p>
       </section>
 
-      <section aria-labelledby="socials-heading">
-        <div className="flex items-baseline justify-between mb-5">
-          <h2
-            id="socials-heading"
-            className="text-xs uppercase tracking-[0.14em] text-subtle"
-          >
+      <section aria-labelledby="socials-heading" className="rise" style={{ "--i": 3 } as React.CSSProperties}>
+        <div className="mb-5 flex items-baseline justify-between">
+          <h2 id="socials-heading" className="kicker">
             Find me on
           </h2>
-          <Link
-            href="/socials"
-            className="text-xs text-subtle hover:text-foreground transition-colors"
-          >
+          <Link href="/socials" className="text-xs text-subtle transition-colors hover:text-highlight">
             All stats →
           </Link>
         </div>
-        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           {SOCIALS.map((social) => (
             <li key={social.platform}>
               <a
                 href={social.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex items-center gap-3 rounded-lg border border-border px-4 py-3 hover:border-muted hover:bg-card transition-colors"
+                className="group flex items-center gap-3 rounded-lg border border-border px-4 py-3 transition-colors hover:border-muted hover:bg-card"
               >
                 <SocialIcon
                   platform={social.platform}
                   size={18}
-                  className="shrink-0 text-muted group-hover:text-foreground transition-colors"
+                  className="shrink-0 text-muted transition-colors group-hover:text-foreground"
                 />
-                <span className="flex flex-col min-w-0">
-                  <span className="text-sm text-foreground">
-                    {social.label}
-                  </span>
-                  <span className="text-xs text-subtle truncate">
-                    {social.handle}
-                  </span>
+                <span className="flex min-w-0 flex-col">
+                  <span className="text-sm text-foreground">{social.label}</span>
+                  <span className="truncate text-xs text-subtle">{social.handle}</span>
                 </span>
                 <span className="ml-auto flex items-center gap-2 text-xs text-subtle">
                   {social.followers !== undefined && (
-                    <span className="tabular-nums">
-                      {formatFollowers(social.followers)}
-                    </span>
+                    <span className="tabular-nums">{formatFollowers(social.followers)}</span>
                   )}
-                  <ArrowUpRight
-                    size={13}
-                    className="group-hover:text-foreground transition-colors"
-                  />
+                  <ArrowUpRight size={13} className="transition-colors group-hover:text-foreground" />
                 </span>
               </a>
             </li>
@@ -78,103 +88,186 @@ export default function Home() {
         {RECENT_ACTIVITY && RECENT_ACTIVITY.posts > 0 && (
           <p className="mt-4 text-xs text-subtle">
             Last 30 days across Instagram, Threads and X:{" "}
-            <span className="text-muted tabular-nums">
-              {RECENT_ACTIVITY.posts} posts ·{" "}
-              {formatFollowers(RECENT_ACTIVITY.likes)} likes ·{" "}
+            <span className="tabular-nums text-muted">
+              {RECENT_ACTIVITY.posts} posts · {formatFollowers(RECENT_ACTIVITY.likes)} likes ·{" "}
               {formatFollowers(RECENT_ACTIVITY.comments)} comments
             </span>
           </p>
         )}
       </section>
 
-      {recentPosts.length > 0 && (
-        <Section title="Writing" href="/blogs" linkLabel="All writing">
-          <ul className="flex flex-col">
-            {recentPosts.map((post) => (
-              <li
-                key={post.slug}
-                className="border-t border-border first:border-t-0 first:pt-0 py-5"
-              >
-                <Link href={`/blogs/${post.slug}`} className="group block">
-                  <h3 className="font-serif text-lg tracking-tight mb-1 group-hover:text-link transition-colors">
-                    {post.frontmatter.title}
-                  </h3>
-                  <div className="flex items-center gap-2 text-xs text-subtle">
-                    <time dateTime={post.frontmatter.date}>
-                      {formatDate(post.frontmatter.date)}
-                    </time>
-                    <span aria-hidden="true">·</span>
-                    <span>{getReadingTime(post.content)} min read</span>
-                  </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Section>
-      )}
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-6 md:gap-4">
+        {latestPost ? (
+          <Link
+            href={`/blogs/${latestPost.slug}`}
+            className="tile group rise min-h-[22rem] md:col-span-4 md:p-8"
+            style={{ "--i": 3 } as React.CSSProperties}
+          >
+            <TileHeader index="01" label="Latest writing" />
+            <div className="mt-auto pt-12">
+              <h2 className="font-serif text-3xl leading-[1.1] tracking-tight transition-colors group-hover:text-highlight sm:text-[2.6rem]">
+                {latestPost.frontmatter.title}
+              </h2>
+              <p className="mt-4 max-w-lg leading-relaxed text-muted">
+                {latestPost.frontmatter.description}
+              </p>
+              <Meta
+                items={[
+                  formatDate(latestPost.frontmatter.date),
+                  `${getReadingTime(latestPost.content)} min read`,
+                  ...latestPost.frontmatter.tags.slice(0, 2).map((t) => `#${t}`),
+                ]}
+              />
+            </div>
+          </Link>
+        ) : (
+          <div className="tile md:col-span-4" />
+        )}
 
-      {featuredProjects.length > 0 && (
-        <Section title="Projects" href="/projects" linkLabel="All projects">
-          <ul className="flex flex-col">
-            {featuredProjects.map((project) => {
-              const { name, description, hostedUrl } = project.frontmatter;
-              return (
-                <li
-                  key={project.slug}
-                  className="border-t border-border first:border-t-0 first:pt-0 py-5"
-                >
-                  <a
-                    href={hostedUrl ?? "#"}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group block"
-                  >
-                    <h3 className="font-serif text-lg tracking-tight mb-1 inline-flex items-baseline gap-1.5 group-hover:text-link transition-colors">
-                      {name}
-                      <ArrowUpRight
-                        size={13}
-                        className="text-subtle group-hover:text-link transition-colors shrink-0"
-                      />
-                    </h3>
-                    <p className="text-sm text-muted leading-relaxed">
-                      {description}
-                    </p>
-                  </a>
-                </li>
-              );
-            })}
+        <HealthTile className="rise md:col-span-2" style={{ "--i": 4 } as React.CSSProperties} />
+
+        {featuredProjects.map((project, i) => {
+          const { name, description, hostedUrl, repo, tags } = project.frontmatter;
+          const href = hostedUrl ?? (repo ? `https://github.com/${repo}` : "/projects");
+          const external = href.startsWith("http");
+          return (
+            <a
+              key={project.slug}
+              href={href}
+              {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              className="tile group rise min-h-[15rem] md:col-span-2"
+              style={{ "--i": 5 + i } as React.CSSProperties}
+            >
+              <div className="flex items-start justify-between">
+                <TileHeader index={`0${i + 2}`} label="Project" />
+                <ArrowUpRight
+                  size={18}
+                  className="text-subtle transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-highlight"
+                />
+              </div>
+              <div className="mt-auto pt-10">
+                <h3 className="font-serif text-2xl tracking-tight transition-colors group-hover:text-highlight">
+                  {name}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{description}</p>
+                {tags && tags.length > 0 && (
+                  <ul className="mt-4 flex flex-wrap gap-1.5">
+                    {tags.map((tag) => (
+                      <li
+                        key={tag}
+                        className="rounded-full border border-border px-2.5 py-0.5 font-mono text-[0.68rem] text-subtle"
+                      >
+                        {tag}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </a>
+          );
+        })}
+
+        {latestNote && (
+          <Link
+            href="/micro"
+            className="tile group rise md:col-span-3"
+            style={{ "--i": 8 } as React.CSSProperties}
+          >
+            <TileHeader index="05" label="From the notebook" />
+            <blockquote className="mt-8 font-serif text-2xl italic leading-snug tracking-tight">
+              <span className="text-highlight">“</span>
+              {latestNote.content.trim()}
+              <span className="text-highlight">”</span>
+            </blockquote>
+            <div className="mt-auto pt-4">
+              <Meta items={[formatDate(latestNote.frontmatter.date), "All notes →"]} />
+            </div>
+          </Link>
+        )}
+
+        <div
+          className={`tile rise ${latestNote ? "md:col-span-3" : "md:col-span-6"}`}
+          style={{ "--i": 9 } as React.CSSProperties}
+        >
+          <TileHeader index="06" label={olderPosts.length > 0 ? "More writing" : "Elsewhere"} />
+          <ul className="mt-6 flex flex-col">
+            {olderPosts.slice(0, 3).map((post) => (
+              <RowLink
+                key={post.slug}
+                href={`/blogs/${post.slug}`}
+                title={post.frontmatter.title}
+                note={formatDate(post.frontmatter.date, { month: "short", day: "numeric" })}
+              />
+            ))}
+            {olderPosts.length === 0 && (
+              <>
+                <RowLink href="/about" title="About me" note="Background" />
+                <RowLink href="/blogs" title="All writing" note={`${posts.length} post${posts.length === 1 ? "" : "s"}`} />
+                <RowLink href="https://github.com/KKshitiz" title="GitHub" note="Code" external />
+                <RowLink href="https://resume.kshitizkamal.in" title="Résumé" note="PDF" external />
+              </>
+            )}
           </ul>
-        </Section>
-      )}
+        </div>
+      </div>
     </div>
   );
 }
 
-function Section({
-  title,
-  href,
-  linkLabel,
-  children,
-}: {
-  title: string;
-  href: string;
-  linkLabel: string;
-  children: React.ReactNode;
-}) {
+function TileHeader({ index, label }: { index: string; label: string }) {
   return (
-    <section>
-      <div className="flex items-baseline justify-between mb-5">
-        <h2 className="text-xs uppercase tracking-[0.14em] text-subtle">
-          {title}
-        </h2>
-        <Link
-          href={href}
-          className="text-xs text-subtle hover:text-foreground transition-colors"
-        >
-          {linkLabel} →
+    <p className="kicker">
+      <b>{index}</b>&nbsp;&nbsp;{label}
+    </p>
+  );
+}
+
+function Meta({ items }: { items: string[] }) {
+  return (
+    <p className="mt-5 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[0.7rem] uppercase tracking-wider text-subtle">
+      {items.map((item, i) => (
+        <span key={item} className="flex items-center gap-2.5">
+          {i > 0 && <span aria-hidden="true" className="text-border-strong">/</span>}
+          {item}
+        </span>
+      ))}
+    </p>
+  );
+}
+
+function RowLink({
+  href,
+  title,
+  note,
+  external = false,
+}: {
+  href: string;
+  title: string;
+  note: string;
+  external?: boolean;
+}) {
+  const className =
+    "group flex items-baseline justify-between gap-4 border-t border-border py-3 transition-colors hover:text-highlight";
+  const content = (
+    <>
+      <span className="font-serif text-lg tracking-tight">{title}</span>
+      <span className="flex items-center gap-1 font-mono text-[0.7rem] uppercase tracking-wider text-subtle group-hover:text-highlight">
+        {note}
+        {external && <ArrowUpRight size={12} />}
+      </span>
+    </>
+  );
+  return (
+    <li className="first:[&>*]:border-t-0">
+      {external ? (
+        <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
+          {content}
+        </a>
+      ) : (
+        <Link href={href} className={className}>
+          {content}
         </Link>
-      </div>
-      {children}
-    </section>
+      )}
+    </li>
   );
 }
