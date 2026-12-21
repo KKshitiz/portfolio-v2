@@ -22,6 +22,19 @@ export type SocialDetail = {
   source?: "api" | "buffer";
 };
 
+/** A best-performing post, video or repo (all time), shown on /socials. */
+export type TopPost = {
+  id: string;
+  url: string;
+  text: string;
+  date?: string;
+  /** The number it's ranked by first. */
+  stats: { label: string; value: number }[];
+  /** Local thumbnail under /social/top/. */
+  image?: string;
+  note?: string;
+};
+
 export type Social = {
   platform: SocialPlatform;
   label: string;
@@ -32,9 +45,11 @@ export type Social = {
   followersSource?: "auto" | "manual";
   /** Extra numbers from the daily stats job. Empty when there are none. */
   details: SocialDetail[];
+  /** All-time top posts from the daily stats job. Empty when there are none. */
+  top: TopPost[];
 };
 
-const CURATED: Omit<Social, "details">[] = [
+const CURATED: Omit<Social, "details" | "top">[] = [
   {
     platform: "instagram",
     label: "Instagram",
@@ -81,10 +96,15 @@ const autoDetails = ((stats as { details?: unknown }).details ?? {}) as Partial<
   Record<SocialPlatform, SocialDetail[]>
 >;
 
+const autoTop = ((stats as { top?: unknown }).top ?? {}) as Partial<
+  Record<SocialPlatform, TopPost[]>
+>;
+
 export const SOCIALS: Social[] = CURATED.map((curated) => {
   const social: Social = {
     ...curated,
     details: autoDetails[curated.platform] ?? [],
+    top: autoTop[curated.platform] ?? [],
   };
   const auto = autoFollowers[social.platform];
   if (auto !== undefined) {
