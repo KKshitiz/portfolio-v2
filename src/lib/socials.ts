@@ -2,10 +2,10 @@
  * Single source of truth for social profiles. Used by the home page
  * and the site footer. Order here is the order shown on the site.
  *
- * `followers` is optional. GitHub, YouTube and Instagram counts are
+ * `followers` is optional. GitHub, YouTube, Instagram and Threads counts are
  * filled in automatically from content/social-stats.json, which a daily
  * GitHub Action updates (scripts/update-social-stats.mts). For the rest
- * (LinkedIn, X, Threads) type a number here by hand, or leave it out.
+ * (LinkedIn, X) type a number here by hand, or leave it out.
  * An automatic count wins over a hand-typed one.
  */
 import stats from "../../content/social-stats.json";

@@ -22,7 +22,7 @@ type Detail = { label: string; value: number; period: "total" | "30d" };
 
 type Stats = {
   updatedAt: string | null;
-  followers: Partial<Record<"github" | "youtube" | "instagram", number>>;
+  followers: Partial<Record<"github" | "youtube" | "instagram" | "threads", number>>;
   details?: Partial<Record<Platform, Detail[]>>;
   last30Days: {
     posts: number;
@@ -121,6 +121,18 @@ async function instagramFollowers(token: string): Promise<number> {
   url.searchParams.set("access_token", token);
   const data = (await getJson(url.toString())) as { followers_count: number };
   return data.followers_count;
+}
+
+async function threadsFollowers(token: string): Promise<number> {
+  const url = new URL("https://graph.threads.net/v1.0/me/threads_insights");
+  url.searchParams.set("metric", "followers_count");
+  url.searchParams.set("access_token", token);
+  const data = (await getJson(url.toString())) as {
+    data?: { name: string; total_value?: { value: number } }[];
+  };
+  const count = data.data?.find((m) => m.name === "followers_count")?.total_value?.value;
+  if (count === undefined) throw new Error("followers_count missing from response");
+  return count;
 }
 
 async function buffer<T>(key: string, query: string): Promise<T> {
@@ -257,11 +269,14 @@ async function attempt<T>(
 const env = process.env;
 const previous = readPrevious();
 
-const [gh, yt, instagram, buf] = await Promise.all([
+const [gh, yt, instagram, threads, buf] = await Promise.all([
   attempt("GitHub", true, github),
   attempt("YouTube", !!env.YOUTUBE_API_KEY, () => youtube(env.YOUTUBE_API_KEY!)),
   attempt("Instagram followers", !!env.INSTAGRAM_TOKEN, () =>
     instagramFollowers(env.INSTAGRAM_TOKEN!)
+  ),
+  attempt("Threads followers", !!env.THREADS_TOKEN, () =>
+    threadsFollowers(env.THREADS_TOKEN!)
   ),
   attempt("Buffer", !!env.BUFFER_API_KEY, () => bufferStats(env.BUFFER_API_KEY!)),
 ]);
@@ -273,6 +288,7 @@ const next: Stats = {
     ...(gh && { github: gh.followers }),
     ...(yt && { youtube: yt.subscribers }),
     ...(instagram !== undefined && { instagram }),
+    ...(threads !== undefined && { threads }),
   },
   // Per platform: a source that failed keeps its previous numbers.
   details: {
