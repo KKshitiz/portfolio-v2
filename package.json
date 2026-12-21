@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "stats": "node --env-file-if-exists=.env.local scripts/update-social-stats.mts"
   },
   "dependencies": {
     "@keystatic/core": "^0.6.7",

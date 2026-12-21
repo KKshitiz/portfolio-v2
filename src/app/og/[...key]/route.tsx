@@ -8,6 +8,7 @@ import {
   getReadingTime,
 } from "@/lib/content";
 import { formatDate } from "@/lib/format";
+import { NAV_LINKS } from "@/lib/nav";
 import { plainText, SITE, truncate } from "@/lib/seo";
 
 /**
@@ -35,13 +36,22 @@ const COLORS = {
   highlight: "#f2825a",
 };
 
-const PAGES: Record<string, { kicker: string; title: string; subtitle: string }> = {
-  blogs: { kicker: "01 · Writing", title: "Writing", subtitle: "Essays on software, design and the craft of building things." },
-  micro: { kicker: "02 · Micro", title: "Micro", subtitle: "Short notes, thoughts and quick updates." },
-  projects: { kicker: "03 · Projects", title: "Projects", subtitle: "Things I've designed, built and shipped." },
-  health: { kicker: "04 · Health", title: "Health", subtitle: "Sleep, recovery, training and biomarkers, updated automatically." },
-  about: { kicker: "05 · About", title: "About", subtitle: "Full-stack developer, working across mobile and web." },
+const PAGE_SUBTITLES: Record<string, string> = {
+  blogs: "Essays on software, design and the craft of building things.",
+  micro: "Short notes, thoughts and quick updates.",
+  projects: "Things I've designed, built and shipped.",
+  health: "Sleep, recovery, training and biomarkers, updated automatically.",
+  socials: "Homelabs, smart home, DIY and Raspberry Pi, across every platform.",
+  about: "Full-stack developer, working across mobile and web.",
 };
+
+// Section number and name come from the nav, so the cards follow it.
+const PAGES: Record<string, { kicker: string; title: string; subtitle: string }> = Object.fromEntries(
+  NAV_LINKS.filter((item) => PAGE_SUBTITLES[item.link.slice(1)]).map((item) => [
+    item.link.slice(1),
+    { kicker: `${item.index} · ${item.name}`, title: item.name, subtitle: PAGE_SUBTITLES[item.link.slice(1)] },
+  ])
+);
 
 export function generateStaticParams() {
   return [

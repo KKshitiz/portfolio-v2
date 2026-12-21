@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SOCIAL_LINKS } from "@/lib/nav";
+import { SOCIALS } from "@/lib/socials";
 
 /** Single source of truth for everything search engines and link previews read. */
 export const SITE = {
@@ -8,7 +9,7 @@ export const SITE = {
   author: "Kshitiz Kamal",
   jobTitle: "Full-stack developer",
   locale: "en_US",
-  twitterHandle: "@KKshitiz",
+  twitterHandle: SOCIALS.find((s) => s.platform === "x")?.handle ?? "@thekshitizkamal",
   description:
     "Kshitiz Kamal is a full-stack developer building mobile and web apps with Flutter, Next.js and TypeScript. Essays, notes and projects on software, design and the craft of building things.",
   keywords: [
