@@ -24,12 +24,20 @@ export default function Home() {
       </section>
 
       <section aria-labelledby="socials-heading">
-        <h2
-          id="socials-heading"
-          className="text-xs uppercase tracking-[0.14em] text-subtle mb-5"
-        >
-          Find me on
-        </h2>
+        <div className="flex items-baseline justify-between mb-5">
+          <h2
+            id="socials-heading"
+            className="text-xs uppercase tracking-[0.14em] text-subtle"
+          >
+            Find me on
+          </h2>
+          <Link
+            href="/socials"
+            className="text-xs text-subtle hover:text-foreground transition-colors"
+          >
+            All stats →
+          </Link>
+        </div>
         <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           {SOCIALS.map((social) => (
             <li key={social.platform}>

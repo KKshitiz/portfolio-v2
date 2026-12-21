@@ -18,6 +18,8 @@ export type Social = {
   handle: string;
   url: string;
   followers?: number;
+  /** "auto" when the count comes from the daily stats job. */
+  followersSource?: "auto" | "manual";
 };
 
 const CURATED: Social[] = [
@@ -63,10 +65,19 @@ const autoFollowers = stats.followers as Partial<
   Record<SocialPlatform, number>
 >;
 
-export const SOCIALS: Social[] = CURATED.map((social) => ({
-  ...social,
-  followers: autoFollowers[social.platform] ?? social.followers,
-}));
+export const SOCIALS: Social[] = CURATED.map((social) => {
+  const auto = autoFollowers[social.platform];
+  if (auto !== undefined) {
+    return { ...social, followers: auto, followersSource: "auto" };
+  }
+  if (social.followers !== undefined) {
+    return { ...social, followersSource: "manual" };
+  }
+  return social;
+});
+
+/** When the daily stats job last changed a number (ISO), or null. */
+export const STATS_UPDATED_AT = stats.updatedAt as string | null;
 
 export type RecentActivity = {
   posts: number;
