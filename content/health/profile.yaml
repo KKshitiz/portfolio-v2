@@ -1,0 +1,7 @@
+heightM: 1.765
+# Picks the age group for the typical ranges in the (i) tooltips.
+birthYear: 2000
+sex: male
+sources:
+  - Amazfit T-Rex 3 (Zepp)
+  - Hevy

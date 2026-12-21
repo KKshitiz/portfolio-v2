@@ -1,6 +1,15 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // /health is ISR: on revalidation it re-reads the hand-entered body scans,
+  // lab reports and profile from content/health at runtime.
+  outputFileTracingIncludes: {
+    "/health": ["./content/health/**/*"],
+  },
+  // Sample data is for `pnpm dev` only; keep it out of the deployed function.
+  outputFileTracingExcludes: {
+    "/health": ["./fixtures/**/*"],
+  },
   async rewrites() {
     return {
       beforeFiles: [
