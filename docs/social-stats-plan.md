@@ -14,6 +14,22 @@ number and the build still succeeds.
 | LinkedIn  | No public API for a personal profile's follower count                 | n/a                                                                                                   | No: manual |
 | X         | The free API tier doesn't cover reading follower counts in practice; paid tiers cost money | n/a                                                                                    | No: manual |
 
+### Buffer (checked 2026-12-21)
+
+Buffer has Instagram (Professional account), Threads and X (@thekshitizkamal)
+connected on the free plan. Its API does **not** return follower counts. It
+does return post analytics, refreshed about once a day:
+
+- Per post: views, reach, likes, comments, shares, saves, watch time (Reels),
+  reposts and quotes (Threads), and engagement rate.
+- Totals over a date range: post count, likes, comments and engagement rate.
+  The free plan only allows windows that start within the last 31 days.
+
+So Buffer can't replace the Instagram follower step above. It can power an
+extra, fully automatic "last 30 days" line, for example "23 posts · 71K likes
+· 1.1K comments", using one API key (repo secret `BUFFER_API_KEY`) instead of
+a Meta app. The daily Action would fetch it next to the other counts.
+
 Scraping profile pages is fragile and against the platforms' terms, so it's
 left out.
 
