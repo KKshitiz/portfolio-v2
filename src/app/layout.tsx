@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Newsreader } from "next/font/google";
+import { FEED_ALTERNATE, SITE } from "@/lib/seo";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -21,35 +22,49 @@ const newsreader = Newsreader({
   display: "swap",
 });
 
-const SITE_DESCRIPTION =
-  "Personal site of Kshitiz Kamal. Developer writing about software, design, and the craft of building things.";
-
 export const metadata: Metadata = {
-  metadataBase: new URL("https://kshitizkamal.in"),
+  metadataBase: new URL(SITE.url),
   title: {
-    default: "Kshitiz Kamal",
-    template: "%s — Kshitiz Kamal",
+    default: SITE.name,
+    template: `%s — ${SITE.name}`,
   },
-  description: SITE_DESCRIPTION,
-  keywords: ["portfolio", "developer", "full-stack", "blog", "technology"],
-  authors: [{ name: "Kshitiz Kamal" }],
-  creator: "Kshitiz Kamal",
+  description: SITE.description,
+  applicationName: SITE.name,
+  keywords: [...SITE.keywords],
+  authors: [{ name: SITE.author, url: SITE.url }],
+  creator: SITE.author,
+  publisher: SITE.author,
+  alternates: { types: FEED_ALTERNATE },
   openGraph: {
-    title: "Kshitiz Kamal",
-    description: SITE_DESCRIPTION,
-    url: "https://kshitizkamal.in",
-    siteName: "Kshitiz Kamal",
-    locale: "en_US",
+    title: SITE.name,
+    description: SITE.description,
+    url: SITE.url,
+    siteName: SITE.name,
+    locale: SITE.locale,
     type: "website",
-    images: ["/og-image.jpg"],
+    images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: SITE.name }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kshitiz Kamal",
-    description: SITE_DESCRIPTION,
+    title: SITE.name,
+    description: SITE.description,
+    creator: SITE.twitterHandle,
     images: ["/og-image.jpg"],
   },
-  robots: { index: true, follow: true },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+  },
+  // Set GOOGLE_SITE_VERIFICATION in Vercel to verify in Search Console via meta tag.
+  ...(process.env.GOOGLE_SITE_VERIFICATION
+    ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }
+    : {}),
+};
+
+export const viewport: Viewport = {
+  themeColor: "#11100e",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({

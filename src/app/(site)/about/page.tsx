@@ -1,17 +1,52 @@
 import { ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/json-ld";
+import {
+  absoluteUrl,
+  breadcrumbSchema,
+  buildMetadata,
+  graph,
+  ogImagePath,
+  PERSON_ID,
+  personSchema,
+  WEBSITE_ID,
+} from "@/lib/seo";
 import { PageHeader, rise } from "@/components/page-header";
 import { RESUME_URL, SOCIAL_LINKS } from "@/lib/nav";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: "About",
   description:
-    "Kshitiz Kamal — full-stack developer working across mobile and web.",
-};
+    "About Kshitiz Kamal, a full-stack developer building mobile and web apps with Flutter, Next.js and TypeScript.",
+  path: "/about",
+  type: "profile",
+  image: ogImagePath("page", "about"),
+});
 
 export default function AboutPage() {
   return (
     <section>
+      <JsonLd
+        data={graph(
+          {
+            "@type": "ProfilePage",
+            url: absoluteUrl("/about"),
+            name: "About Kshitiz Kamal",
+            isPartOf: { "@id": WEBSITE_ID },
+            mainEntity: { "@id": PERSON_ID },
+          },
+          {
+            ...personSchema(),
+            description:
+              "Full-stack developer working across mobile and web, primarily with Flutter, Next.js and TypeScript.",
+            knowsAbout: ["Flutter", "Dart", "Next.js", "React", "TypeScript", "Mobile app development", "Web development"],
+          },
+          breadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "About", path: "/about" },
+          ])
+        )}
+      />
       <PageHeader
         section="/about"
         title="About"

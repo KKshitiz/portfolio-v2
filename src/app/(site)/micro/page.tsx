@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
+import { buildMetadata, ogImagePath } from "@/lib/seo";
 import { Suspense } from "react";
 import { MicroList } from "@/components/micro-list";
 import { PageHeader } from "@/components/page-header";
 import { getAllMicroPosts, getTagCounts } from "@/lib/content";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: "Micro",
-  description: "Short thoughts and quick updates.",
-};
+  description:
+    "Short notes, thoughts and quick updates from Kshitiz Kamal: what I'm building, reading and learning.",
+  path: "/micro",
+  image: ogImagePath("page", "micro"),
+});
 
 export default function MicroPage() {
   const posts = getAllMicroPosts();

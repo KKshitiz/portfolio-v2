@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { HealthTile } from "@/components/home/health-tile";
 import {
@@ -8,6 +9,13 @@ import {
   getReadingTime,
 } from "@/lib/content";
 import { formatDate } from "@/lib/format";
+import { JsonLd } from "@/components/json-ld";
+import { buildMetadata, graph, personSchema, SITE, websiteSchema } from "@/lib/seo";
+
+export const metadata: Metadata = buildMetadata({
+  description: SITE.description,
+  path: "/",
+});
 
 // The health tile reads live data; match the hourly window /health uses.
 export const revalidate = 3600;
@@ -22,6 +30,7 @@ export default function Home() {
 
   return (
     <div data-wide className="flex flex-col gap-14 sm:gap-20">
+      <JsonLd data={graph(personSchema(), websiteSchema())} />
       <section className="pt-6 sm:pt-12">
         <p className="kicker rise mb-6">
           <b>●</b>&nbsp; Full-stack developer · Mobile &amp; web
