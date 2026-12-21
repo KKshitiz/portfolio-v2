@@ -1,8 +1,13 @@
 {
-  "updatedAt": "2026-12-21T05:57:12.818Z",
+  "updatedAt": "2026-12-21T06:08:06.344Z",
   "followers": {
     "github": 137,
     "youtube": 109
   },
-  "last30Days": null
+  "last30Days": {
+    "posts": 23,
+    "likes": 71057,
+    "comments": 1105,
+    "metricsUpdatedAt": "2026-12-21T04:02:04.094Z"
+  }
 }
