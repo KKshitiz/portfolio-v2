@@ -25,8 +25,8 @@ export function MicroList({ posts, tags }: MicroListProps) {
   return (
     <>
       {tags.length > 0 && (
-        <nav aria-label="Filter by tag" className="flex flex-wrap gap-x-4 gap-y-2 mb-10">
-          <TagLink label="All" href="/micro" isActive={!activeTag} />
+        <nav aria-label="Filter by tag" className="mb-10 flex flex-wrap gap-2">
+          <TagLink label="All" count={posts.length} href="/micro" isActive={!activeTag} />
           {tags.map((tag) => (
             <TagLink
               key={tag.name}
@@ -48,34 +48,35 @@ export function MicroList({ posts, tags }: MicroListProps) {
           </Link>
         </p>
       ) : (
-        <ul className="flex flex-col gap-y-8">
-          {visiblePosts.map((post) => (
-            <li key={post.slug} className="border-l border-border pl-5">
+        <ul className="columns-1 gap-4 md:columns-2 lg:columns-3">
+          {visiblePosts.map((post, i) => (
+            <li
+              key={post.slug}
+              className="tile tile-link rise mb-4 break-inside-avoid"
+              style={{ "--i": 3 + i } as React.CSSProperties}
+            >
               <Link href={`/micro/${post.slug}`} className="group block">
-                <time
-                  dateTime={post.frontmatter.date}
-                  className="text-xs text-subtle"
-                >
+                <time dateTime={post.frontmatter.date} className="kicker">
                   {formatDate(post.frontmatter.date)}
                 </time>
-                <p className="mt-1.5 leading-relaxed group-hover:text-link transition-colors">
+                <p className="mt-4 font-serif text-xl leading-snug tracking-tight transition-colors group-hover:text-highlight">
                   {post.content.trim()}
                 </p>
               </Link>
               {/* Outside the post link: nesting an <a> inside an <a> is invalid. */}
               {post.frontmatter.tags && post.frontmatter.tags.length > 0 && (
-                <div className="flex flex-wrap gap-x-3 mt-2">
+                <div className="mt-5 flex flex-wrap gap-1.5">
                   {post.frontmatter.tags.map((tag) => (
                     <Link
                       key={tag}
                       href={`/micro?tag=${encodeURIComponent(tag)}`}
-                      className={`text-xs transition-colors ${
+                      className={`rounded-full border px-2.5 py-0.5 font-mono text-[0.68rem] transition-colors ${
                         activeTag === tag
-                          ? "text-foreground"
-                          : "text-subtle hover:text-foreground"
+                          ? "border-highlight text-highlight"
+                          : "border-border text-subtle hover:border-border-strong hover:text-foreground"
                       }`}
                     >
-                      {tag}
+                      #{tag}
                     </Link>
                   ))}
                 </div>
@@ -103,15 +104,15 @@ function TagLink({
     <Link
       href={href}
       aria-current={isActive ? "page" : undefined}
-      className={`text-sm transition-colors ${
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm transition-colors ${
         isActive
-          ? "text-foreground border-b border-foreground"
-          : "text-subtle hover:text-foreground border-b border-transparent"
+          ? "border-[var(--border-strong)] bg-[var(--border-strong)] text-foreground"
+          : "border-border text-muted hover:border-[var(--border-strong)] hover:text-foreground"
       }`}
     >
       {label}
       {count !== undefined && (
-        <span className="text-subtle ml-1 text-xs">{count}</span>
+        <span className={`font-mono text-[0.68rem] ${isActive ? "text-highlight" : "text-subtle"}`}>{count}</span>
       )}
     </Link>
   );

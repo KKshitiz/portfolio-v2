@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/page-header";
 import { PostList } from "@/components/post-list";
 import { getAllBlogPosts } from "@/lib/content";
 
@@ -11,13 +12,13 @@ export default function BlogsPage() {
   const posts = getAllBlogPosts();
 
   return (
-    <section>
-      <header className="mb-12">
-        <h1 className="font-serif text-4xl tracking-tight mb-3">Writing</h1>
-        <p className="text-muted">
-          Essays and notes on software, design, and technology.
-        </p>
-      </header>
+    <section data-wide>
+      <PageHeader
+        section="/blogs"
+        label={`Writing · ${posts.length} ${posts.length === 1 ? "essay" : "essays"}`}
+        title="Writing"
+        intro="Essays and notes on software, design, and technology."
+      />
 
       {posts.length === 0 ? (
         <p className="text-muted">No posts yet.</p>
