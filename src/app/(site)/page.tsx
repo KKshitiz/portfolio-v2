@@ -8,6 +8,8 @@ import {
   getReadingTime,
 } from "@/lib/content";
 import { formatDate } from "@/lib/format";
+import { RECENT_ACTIVITY, SOCIALS, formatFollowers } from "@/lib/socials";
+import { SocialIcon } from "@/components/social-icon";
 
 // The health tile reads live data; match the hourly window /health uses.
 export const revalidate = 3600;
@@ -44,6 +46,54 @@ export default function Home() {
           I work across mobile and web, and write about the craft of making
           things.
         </p>
+      </section>
+
+      <section aria-labelledby="socials-heading" className="rise" style={{ "--i": 3 } as React.CSSProperties}>
+        <div className="mb-5 flex items-baseline justify-between">
+          <h2 id="socials-heading" className="kicker">
+            Find me on
+          </h2>
+          <Link href="/socials" className="text-xs text-subtle transition-colors hover:text-highlight">
+            All stats →
+          </Link>
+        </div>
+        <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          {SOCIALS.map((social) => (
+            <li key={social.platform}>
+              <a
+                href={social.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center gap-3 rounded-lg border border-border px-4 py-3 transition-colors hover:border-muted hover:bg-card"
+              >
+                <SocialIcon
+                  platform={social.platform}
+                  size={18}
+                  className="shrink-0 text-muted transition-colors group-hover:text-foreground"
+                />
+                <span className="flex min-w-0 flex-col">
+                  <span className="text-sm text-foreground">{social.label}</span>
+                  <span className="truncate text-xs text-subtle">{social.handle}</span>
+                </span>
+                <span className="ml-auto flex items-center gap-2 text-xs text-subtle">
+                  {social.followers !== undefined && (
+                    <span className="tabular-nums">{formatFollowers(social.followers)}</span>
+                  )}
+                  <ArrowUpRight size={13} className="transition-colors group-hover:text-foreground" />
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        {RECENT_ACTIVITY && RECENT_ACTIVITY.posts > 0 && (
+          <p className="mt-4 text-xs text-subtle">
+            Last 30 days across Instagram, Threads and X:{" "}
+            <span className="tabular-nums text-muted">
+              {RECENT_ACTIVITY.posts} posts · {formatFollowers(RECENT_ACTIVITY.likes)} likes ·{" "}
+              {formatFollowers(RECENT_ACTIVITY.comments)} comments
+            </span>
+          </p>
+        )}
       </section>
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-6 md:gap-4">

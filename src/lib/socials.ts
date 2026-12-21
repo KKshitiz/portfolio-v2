@@ -1,0 +1,98 @@
+/**
+ * Single source of truth for social profiles. Used by the home page
+ * and the site footer. Order here is the order shown on the site.
+ *
+ * `followers` is optional. GitHub, YouTube and Instagram counts are
+ * filled in automatically from content/social-stats.json, which a daily
+ * GitHub Action updates (scripts/update-social-stats.mts). For the rest
+ * (LinkedIn, X, Threads) type a number here by hand, or leave it out.
+ * An automatic count wins over a hand-typed one.
+ */
+import stats from "../../content/social-stats.json";
+
+export type SocialPlatform = "instagram" | "youtube" | "threads" | "linkedin" | "github" | "x";
+
+export type Social = {
+  platform: SocialPlatform;
+  label: string;
+  handle: string;
+  url: string;
+  followers?: number;
+  /** "auto" when the count comes from the daily stats job. */
+  followersSource?: "auto" | "manual";
+};
+
+const CURATED: Social[] = [
+  {
+    platform: "instagram",
+    label: "Instagram",
+    handle: "@kshitiz.kamal",
+    url: "https://www.instagram.com/kshitiz.kamal/",
+  },
+  {
+    platform: "youtube",
+    label: "YouTube",
+    handle: "@KshitizKamal",
+    url: "https://www.youtube.com/@KshitizKamal",
+  },
+  {
+    platform: "threads",
+    label: "Threads",
+    handle: "@kshitiz.kamal",
+    url: "https://www.threads.net/@kshitiz.kamal",
+  },
+  {
+    platform: "linkedin",
+    label: "LinkedIn",
+    handle: "kshitiz-kamal",
+    url: "https://www.linkedin.com/in/kshitiz-kamal/",
+  },
+  {
+    platform: "github",
+    label: "GitHub",
+    handle: "KKshitiz",
+    url: "https://github.com/KKshitiz",
+  },
+  {
+    platform: "x",
+    label: "X",
+    handle: "@thekshitizkamal",
+    url: "https://x.com/thekshitizkamal",
+  },
+];
+
+const autoFollowers = stats.followers as Partial<
+  Record<SocialPlatform, number>
+>;
+
+export const SOCIALS: Social[] = CURATED.map((social) => {
+  const auto = autoFollowers[social.platform];
+  if (auto !== undefined) {
+    return { ...social, followers: auto, followersSource: "auto" };
+  }
+  if (social.followers !== undefined) {
+    return { ...social, followersSource: "manual" };
+  }
+  return social;
+});
+
+/** When the daily stats job last changed a number (ISO), or null. */
+export const STATS_UPDATED_AT = stats.updatedAt as string | null;
+
+export type RecentActivity = {
+  posts: number;
+  likes: number;
+  comments: number;
+  metricsUpdatedAt: string | null;
+};
+
+/** Last-30-day totals across Instagram, Threads and X (via Buffer). */
+export const RECENT_ACTIVITY = stats.last30Days as RecentActivity | null;
+
+/** 12400 -> "12.4K" */
+export function formatFollowers(count: number): string {
+  return new Intl.NumberFormat("en", {
+    notation: "compact",
+    maximumFractionDigits: 1,
+  }).format(count);
+}
