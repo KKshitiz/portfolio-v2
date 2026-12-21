@@ -2,7 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { getAllBlogPosts, getAllProjects, getReadingTime } from "@/lib/content";
 import { formatDate } from "@/lib/format";
-import { SOCIALS, formatFollowers } from "@/lib/socials";
+import { RECENT_ACTIVITY, SOCIALS, formatFollowers } from "@/lib/socials";
 import { SocialIcon } from "@/components/social-icon";
 
 export default function Home() {
@@ -67,6 +67,16 @@ export default function Home() {
             </li>
           ))}
         </ul>
+        {RECENT_ACTIVITY && RECENT_ACTIVITY.posts > 0 && (
+          <p className="mt-4 text-xs text-subtle">
+            Last 30 days across Instagram, Threads and X:{" "}
+            <span className="text-muted tabular-nums">
+              {RECENT_ACTIVITY.posts} posts ·{" "}
+              {formatFollowers(RECENT_ACTIVITY.likes)} likes ·{" "}
+              {formatFollowers(RECENT_ACTIVITY.comments)} comments
+            </span>
+          </p>
+        )}
       </section>
 
       {recentPosts.length > 0 && (

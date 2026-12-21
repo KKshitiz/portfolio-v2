@@ -35,7 +35,7 @@ left out.
 
 ## Recommended design: a daily GitHub Action writes a JSON file
 
-1. `scripts/update-social-stats.ts` fetches GitHub, YouTube and Instagram
+1. `scripts/update-social-stats.mts` fetches GitHub, YouTube and Instagram
    counts. A platform that fails keeps its previous value.
 2. It writes `content/social-stats.json`, for example
    `{ "updatedAt": "...", "instagram": 1234, "youtube": 567, "github": 89 }`.
@@ -79,7 +79,7 @@ save a refreshed Instagram token, so it would need extra storage.
 ## Build steps (once the secrets exist)
 
 1. Add `content/social-stats.json` and the merge logic in `src/lib/socials.ts`.
-2. Add `scripts/update-social-stats.ts` (run with `pnpm tsx`), with GitHub
+2. Add `scripts/update-social-stats.mts` (run with `pnpm tsx`), with GitHub
    first because it needs no key.
 3. Add the workflow, then run it once by hand and check the commit and deploy.
 4. Add YouTube, then Instagram along with its refresh step, as each secret

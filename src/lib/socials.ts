@@ -2,9 +2,14 @@
  * Single source of truth for social profiles. Used by the home page
  * and the site footer. Order here is the order shown on the site.
  *
- * `followers` is optional and curated by hand (no APIs, no cost):
- * update the number whenever you like, or leave it out to hide it.
+ * `followers` is optional. GitHub, YouTube and Instagram counts are
+ * filled in automatically from content/social-stats.json, which a daily
+ * GitHub Action updates (scripts/update-social-stats.mts). For the rest
+ * (LinkedIn, X, Threads) type a number here by hand, or leave it out.
+ * An automatic count wins over a hand-typed one.
  */
+import stats from "../../content/social-stats.json";
+
 export type SocialPlatform = "instagram" | "youtube" | "threads" | "linkedin" | "github" | "x";
 
 export type Social = {
@@ -15,7 +20,7 @@ export type Social = {
   followers?: number;
 };
 
-export const SOCIALS: Social[] = [
+const CURATED: Social[] = [
   {
     platform: "instagram",
     label: "Instagram",
@@ -53,6 +58,25 @@ export const SOCIALS: Social[] = [
     url: "https://x.com/thekshitizkamal",
   },
 ];
+
+const autoFollowers = stats.followers as Partial<
+  Record<SocialPlatform, number>
+>;
+
+export const SOCIALS: Social[] = CURATED.map((social) => ({
+  ...social,
+  followers: autoFollowers[social.platform] ?? social.followers,
+}));
+
+export type RecentActivity = {
+  posts: number;
+  likes: number;
+  comments: number;
+  metricsUpdatedAt: string | null;
+};
+
+/** Last-30-day totals across Instagram, Threads and X (via Buffer). */
+export const RECENT_ACTIVITY = stats.last30Days as RecentActivity | null;
 
 /** 12400 -> "12.4K" */
 export function formatFollowers(count: number): string {
