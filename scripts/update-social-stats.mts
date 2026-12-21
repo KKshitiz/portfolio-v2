@@ -12,9 +12,13 @@
  * fails, keeps its previous value in the JSON file. The script only exits
  * non-zero if it can't write the file.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 
 const OUT = new URL("../content/social-stats.json", import.meta.url);
+/** Downloaded thumbnails for the top posts, served from /social/top/. */
+const THUMBS_DIR = new URL("../public/social/top/", import.meta.url);
+const THUMBS_PUBLIC = "/social/top/";
+const TOP_COUNT = 3;
 
 const GITHUB_USER = "KKshitiz";
 const YOUTUBE_HANDLE = "@KshitizKamal";
@@ -36,8 +40,26 @@ type Detail = {
 type Metric = "posts" | "views" | "likes" | "comments" | "saves" | "reposts" | "impressions";
 type Recent = Partial<Record<Metric, number>>;
 
+/** A best-performing post, video or repo, shown as a preview on /socials. */
+type TopPost = {
+  id: string;
+  url: string;
+  /** Title, caption or post text, trimmed. */
+  text: string;
+  date?: string;
+  /** The number it's ranked by, then an optional second one. */
+  stats: { label: string; value: number }[];
+  /** Local thumbnail path under /social/top/, if the post has an image. */
+  image?: string;
+  /** Extra line for repos, e.g. the language. */
+  note?: string;
+};
+type TopPlatform = "youtube" | "instagram" | "threads" | "github";
+
 type Stats = {
   updatedAt: string | null;
+  /** All-time top posts per platform. */
+  top?: Partial<Record<TopPlatform, TopPost[]>>;
   followers: Partial<Record<"github" | "youtube" | "instagram" | "threads", number>>;
   details?: Partial<Record<Platform, Detail[]>>;
   /** Per-platform 30-day numbers and where each one came from. */
@@ -66,12 +88,65 @@ function readPrevious(): Stats {
   }
 }
 
+/** fetch, retried twice on network errors (not on HTTP error statuses). */
+async function fetchRetry(url: string, init?: RequestInit): Promise<Response> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await fetch(url, { ...init, signal: AbortSignal.timeout(15_000) });
+    } catch (error) {
+      if (attempt >= 3) throw error;
+      await new Promise((resolve) => setTimeout(resolve, attempt * 1000));
+    }
+  }
+}
+
 async function getJson(url: string, init?: RequestInit): Promise<unknown> {
-  const res = await fetch(url, { ...init, signal: AbortSignal.timeout(15_000) });
+  const res = await fetchRetry(url, init);
   if (!res.ok) {
     throw new Error(`${res.status} ${res.statusText}`);
   }
   return res.json();
+}
+
+/** Collapse whitespace, drop hashtags (unless that leaves nothing) and trim. */
+function trimText(text: string | undefined, max = 140): string {
+  const spaced = (text ?? "").replace(/\s+/g, " ").trim();
+  const clean = spaced.replace(/(^|\s)#[\p{L}\p{N}_]+/gu, "").trim() || spaced;
+  return clean.length > max ? `${clean.slice(0, max - 1).trimEnd()}…` : clean;
+}
+
+function topBy<T>(items: T[], score: (item: T) => number): T[] {
+  return [...items].sort((a, b) => score(b) - score(a)).slice(0, TOP_COUNT);
+}
+
+const IMAGE_EXT: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
+
+/**
+ * Save a thumbnail under public/social/top/ and return its public path.
+ * Instagram and Threads image URLs are signed and expire, so the site can't
+ * link to them. Files are named after the post, so an unchanged top list
+ * downloads nothing. Returns undefined if the download fails.
+ */
+async function saveThumb(name: string, url: string | undefined): Promise<string | undefined> {
+  if (!url) return undefined;
+  mkdirSync(THUMBS_DIR, { recursive: true });
+  const existing = readdirSync(THUMBS_DIR).find((f) => f.startsWith(`${name}.`));
+  if (existing) return THUMBS_PUBLIC + existing;
+  try {
+    const res = await fetchRetry(url);
+    const ext = IMAGE_EXT[(res.headers.get("content-type") ?? "").split(";")[0]];
+    if (!res.ok || !ext) throw new Error(`${res.status} ${res.headers.get("content-type")}`);
+    const file = `${name}.${ext}`;
+    writeFileSync(new URL(file, THUMBS_DIR), Buffer.from(await res.arrayBuffer()));
+    return THUMBS_PUBLIC + file;
+  } catch (error) {
+    console.log(`  thumbnail ${name} not saved: ${(error as Error).message}`);
+    return undefined;
+  }
 }
 
 function githubHeaders(): Record<string, string> {
@@ -84,24 +159,42 @@ function githubHeaders(): Record<string, string> {
   return headers;
 }
 
-async function github(): Promise<{ followers: number; details: Detail[] }> {
+async function github(): Promise<{ followers: number; details: Detail[]; top: TopPost[] }> {
   const headers = githubHeaders();
   const user = (await getJson(`https://api.github.com/users/${GITHUB_USER}`, {
     headers,
   })) as { followers: number; public_repos: number };
 
   // Stars across the repos I own (forks don't count).
-  let stars = 0;
+  type Repo = {
+    name: string;
+    html_url: string;
+    description: string | null;
+    language: string | null;
+    fork: boolean;
+    stargazers_count: number;
+    forks_count: number;
+  };
+  const owned: Repo[] = [];
   for (let page = 1; page <= 10; page++) {
     const repos = (await getJson(
       `https://api.github.com/users/${GITHUB_USER}/repos?type=owner&per_page=100&page=${page}`,
       { headers }
-    )) as { fork: boolean; stargazers_count: number }[];
-    for (const repo of repos) {
-      if (!repo.fork) stars += repo.stargazers_count;
-    }
+    )) as Repo[];
+    owned.push(...repos.filter((repo) => !repo.fork));
     if (repos.length < 100) break;
   }
+  const stars = owned.reduce((sum, repo) => sum + repo.stargazers_count, 0);
+  const top = topBy(owned, (repo) => repo.stargazers_count).map((repo) => ({
+    id: repo.name,
+    url: repo.html_url,
+    text: trimText(repo.description ?? ""),
+    stats: [
+      { label: "Stars", value: repo.stargazers_count },
+      { label: "Forks", value: repo.forks_count },
+    ],
+    note: [repo.name, repo.language].filter(Boolean).join(" · "),
+  }));
 
   return {
     followers: user.followers,
@@ -109,14 +202,21 @@ async function github(): Promise<{ followers: number; details: Detail[] }> {
       { label: "Stars", value: stars, period: "total" },
       { label: "Public repos", value: user.public_repos, period: "total" },
     ],
+    top,
   };
 }
 
 async function youtube(
   key: string
-): Promise<{ subscribers: number; details: Detail[] }> {
+): Promise<{ subscribers: number; details: Detail[]; top: TopPost[] }> {
+  const yt = async <T,>(path: string, params: Record<string, string>) => {
+    const u = new URL(`https://www.googleapis.com/youtube/v3/${path}`);
+    for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
+    u.searchParams.set("key", key);
+    return (await getJson(u.toString())) as T;
+  };
   const url = new URL("https://www.googleapis.com/youtube/v3/channels");
-  url.searchParams.set("part", "statistics");
+  url.searchParams.set("part", "statistics,contentDetails");
   url.searchParams.set("forHandle", YOUTUBE_HANDLE);
   url.searchParams.set("key", key);
   const data = (await getJson(url.toString())) as {
@@ -126,13 +226,69 @@ async function youtube(
         viewCount?: string;
         videoCount?: string;
       };
+      contentDetails?: { relatedPlaylists?: { uploads?: string } };
     }[];
   };
   const statistics = data.items?.[0]?.statistics;
+  const uploads = data.items?.[0]?.contentDetails?.relatedPlaylists?.uploads;
   if (statistics?.subscriberCount === undefined) {
     throw new Error("channel not found or subscriber count hidden");
   }
+  // Every upload (1 quota unit per 50), then their stats (1 unit per 50).
+  const ids: string[] = [];
+  let pageToken: string | undefined;
+  for (let i = 0; uploads && i < 20; i++) {
+    const page = await yt<{
+      items: { contentDetails: { videoId: string } }[];
+      nextPageToken?: string;
+    }>("playlistItems", {
+      part: "contentDetails",
+      playlistId: uploads,
+      maxResults: "50",
+      ...(pageToken && { pageToken }),
+    });
+    ids.push(...page.items.map((item) => item.contentDetails.videoId));
+    pageToken = page.nextPageToken;
+    if (!pageToken) break;
+  }
+  type Video = {
+    id: string;
+    snippet: {
+      title: string;
+      publishedAt: string;
+      thumbnails: Record<string, { url: string }>;
+    };
+    statistics: { viewCount?: string; likeCount?: string };
+  };
+  const videos: Video[] = [];
+  for (let i = 0; i < ids.length; i += 50) {
+    const page = await yt<{ items: Video[] }>("videos", {
+      part: "snippet,statistics",
+      id: ids.slice(i, i + 50).join(","),
+    });
+    videos.push(...page.items);
+  }
+  const top: TopPost[] = [];
+  for (const video of topBy(videos, (v) => Number(v.statistics.viewCount ?? 0))) {
+    const thumbs = video.snippet.thumbnails;
+    top.push({
+      id: video.id,
+      url: `https://www.youtube.com/watch?v=${video.id}`,
+      text: trimText(video.snippet.title),
+      date: video.snippet.publishedAt,
+      stats: [
+        { label: "Views", value: Number(video.statistics.viewCount ?? 0) },
+        { label: "Likes", value: Number(video.statistics.likeCount ?? 0) },
+      ],
+      image: await saveThumb(
+        `youtube-${video.id}`,
+        (thumbs.medium ?? thumbs.high ?? thumbs.default)?.url
+      ),
+    });
+  }
+
   return {
+    top,
     subscribers: Number(statistics.subscriberCount),
     details: [
       { label: "Total views", value: Number(statistics.viewCount ?? 0), period: "total" },
@@ -142,7 +298,9 @@ async function youtube(
 }
 
 /** Instagram follower count plus totals for posts from the last 30 days. */
-async function instagram(token: string): Promise<{ followers: number; recent: Recent }> {
+async function instagram(
+  token: string
+): Promise<{ followers: number; recent: Recent; top: TopPost[] }> {
   // Two kinds of Meta token:
   // - Instagram Login ("IGAA…"): graph.instagram.com, account is "me".
   // - Unified login / Business system user ("EAA…"), which Meta requires for
@@ -172,19 +330,32 @@ async function instagram(token: string): Promise<{ followers: number; recent: Re
     throw new Error("no Instagram account is available to this token");
   }
 
-  // Posts from the last 30 days, newest first.
-  type Media = { id: string; timestamp: string; like_count?: number; comments_count?: number };
-  const media: Media[] = [];
+  // Every post, newest first (capped at 200).
+  type Media = {
+    id: string;
+    timestamp: string;
+    like_count?: number;
+    comments_count?: number;
+    caption?: string;
+    permalink?: string;
+    media_type?: string;
+    media_url?: string;
+    thumbnail_url?: string;
+    views?: number;
+    saves?: number;
+  };
+  const all: Media[] = [];
   let page = await call<{ data: Media[]; paging?: { next?: string } }>(`${account.id}/media`, {
-    fields: "timestamp,like_count,comments_count",
+    fields:
+      "timestamp,like_count,comments_count,caption,permalink,media_type,media_url,thumbnail_url",
     limit: "50",
   });
   for (;;) {
-    const recentPage = page.data.filter((m) => new Date(m.timestamp) >= WINDOW_START);
-    media.push(...recentPage);
-    if (recentPage.length < page.data.length || !page.paging?.next) break;
+    all.push(...page.data);
+    if (!page.paging?.next || all.length >= 200) break;
     page = (await getJson(page.paging.next)) as typeof page;
   }
+  const media = all.filter((m) => new Date(m.timestamp) >= WINDOW_START);
 
   const recent: Recent = {
     posts: media.length,
@@ -193,31 +364,57 @@ async function instagram(token: string): Promise<{ followers: number; recent: Re
   };
 
   // Views and saves need the instagram_manage_insights permission. Without
-  // it the first call fails and Buffer fills these in instead.
+  // it the first call fails: Buffer fills in the 30-day numbers and the top
+  // posts are ranked by likes instead.
+  let hasViews = false;
   try {
-    let views = 0;
-    let saves = 0;
-    for (const m of media) {
+    for (const m of all) {
       const data = await call<{ data: { name: string; values: { value: number }[] }[] }>(
         `${m.id}/insights`,
         { metric: "views,saved" }
       );
       for (const metric of data.data) {
-        if (metric.name === "views") views += metric.values[0]?.value ?? 0;
-        if (metric.name === "saved") saves += metric.values[0]?.value ?? 0;
+        if (metric.name === "views") m.views = metric.values[0]?.value ?? 0;
+        if (metric.name === "saved") m.saves = metric.values[0]?.value ?? 0;
       }
     }
-    recent.views = views;
-    recent.saves = saves;
+    hasViews = true;
+    recent.views = media.reduce((sum, m) => sum + (m.views ?? 0), 0);
+    recent.saves = media.reduce((sum, m) => sum + (m.saves ?? 0), 0);
   } catch (error) {
     console.log(`  Instagram views and saves not available: ${(error as Error).message}`);
   }
 
-  return { followers: account.followers_count, recent };
+  const top: TopPost[] = [];
+  for (const m of topBy(all, (m) => (hasViews ? m.views ?? 0 : m.like_count ?? 0))) {
+    top.push({
+      id: m.id,
+      url: m.permalink ?? `https://www.instagram.com/${INSTAGRAM_USERNAME}/`,
+      text: trimText(m.caption),
+      date: m.timestamp,
+      stats: hasViews
+        ? [
+            { label: "Views", value: m.views ?? 0 },
+            { label: "Likes", value: m.like_count ?? 0 },
+          ]
+        : [
+            { label: "Likes", value: m.like_count ?? 0 },
+            { label: "Comments", value: m.comments_count ?? 0 },
+          ],
+      image: await saveThumb(
+        `instagram-${m.id}`,
+        m.media_type === "VIDEO" ? m.thumbnail_url : m.media_url ?? m.thumbnail_url
+      ),
+    });
+  }
+
+  return { followers: account.followers_count, recent, top };
 }
 
 /** Threads follower count plus totals for posts from the last 30 days. */
-async function threads(token: string): Promise<{ followers: number; recent: Recent }> {
+async function threads(
+  token: string
+): Promise<{ followers: number; recent: Recent; top: TopPost[] }> {
   const host = "https://graph.threads.net/v1.0";
   const call = async <T,>(path: string, params: Record<string, string>) => {
     const url = new URL(`${host}/${path}`);
@@ -233,20 +430,30 @@ async function threads(token: string): Promise<{ followers: number; recent: Rece
   const followers = insights.data?.find((m) => m.name === "followers_count")?.total_value?.value;
   if (followers === undefined) throw new Error("followers_count missing from response");
 
-  type Post = { id: string };
+  // Recent posts, newest first (capped at 50: each needs its own insights call).
+  type Post = {
+    id: string;
+    timestamp: string;
+    text?: string;
+    permalink?: string;
+    media_type?: string;
+    media_url?: string;
+    thumbnail_url?: string;
+    is_quote_post?: boolean;
+    stats?: Partial<Record<Metric, number>>;
+  };
   const posts: Post[] = [];
   let page = await call<{ data: Post[]; paging?: { next?: string } }>("me/threads", {
-    fields: "id,timestamp",
-    since: String(Math.floor(WINDOW_START.getTime() / 1000)),
-    limit: "100",
+    fields: "id,timestamp,text,permalink,media_type,media_url,thumbnail_url",
+    limit: "50",
   });
   for (;;) {
     posts.push(...page.data);
-    if (!page.paging?.next || page.data.length === 0) break;
+    if (!page.paging?.next || page.data.length === 0 || posts.length >= 50) break;
     page = (await getJson(page.paging.next)) as typeof page;
   }
+  posts.splice(50);
 
-  const recent: Recent = { posts: posts.length, views: 0, likes: 0, comments: 0, reposts: 0 };
   const map: Record<string, Metric> = {
     views: "views",
     likes: "likes",
@@ -258,13 +465,46 @@ async function threads(token: string): Promise<{ followers: number; recent: Rece
       `${post.id}/insights`,
       { metric: "views,likes,replies,reposts" }
     );
+    post.stats = {};
     for (const metric of data.data) {
       const key = map[metric.name];
-      if (key) recent[key] = (recent[key] ?? 0) + (metric.values?.[0]?.value ?? 0);
+      if (key) post.stats[key] = metric.values?.[0]?.value ?? 0;
     }
   }
 
-  return { followers, recent };
+  const inWindow = posts.filter((p) => new Date(p.timestamp) >= WINDOW_START);
+  const total = (metric: Metric) =>
+    inWindow.reduce((sum, p) => sum + (p.stats?.[metric] ?? 0), 0);
+  const recent: Recent = {
+    posts: inWindow.length,
+    views: total("views"),
+    likes: total("likes"),
+    comments: total("comments"),
+    reposts: total("reposts"),
+  };
+
+  const top: TopPost[] = [];
+  for (const post of topBy(posts, (p) => p.stats?.views ?? 0)) {
+    const image =
+      post.media_type === "IMAGE"
+        ? post.media_url
+        : post.media_type === "VIDEO"
+          ? post.thumbnail_url
+          : undefined;
+    top.push({
+      id: post.id,
+      url: post.permalink ?? "https://www.threads.net/@kshitiz.kamal",
+      text: trimText(post.text, 220),
+      date: post.timestamp,
+      stats: [
+        { label: "Views", value: post.stats?.views ?? 0 },
+        { label: "Likes", value: post.stats?.likes ?? 0 },
+      ],
+      image: await saveThumb(`threads-${post.id}`, image),
+    });
+  }
+
+  return { followers, recent, top };
 }
 
 async function buffer<T>(key: string, query: string): Promise<T> {
@@ -371,7 +611,7 @@ async function attempt<T>(
   }
   try {
     const value = await run();
-    console.log(`✓ ${label}:`, JSON.stringify(value));
+    console.log(`✓ ${label}:`, JSON.stringify(value).slice(0, 200));
     return value;
   } catch (error) {
     console.warn(`✗ ${label}: ${(error as Error).message}`);
@@ -396,10 +636,23 @@ const api: Partial<Record<PostPlatform, Recent>> = {
   ...(ig && { instagram: ig.recent }),
   ...(th && { threads: th.recent }),
 };
+function previousFromBuffer(platform: PostPlatform): Recent | undefined {
+  const prev = previous.recent?.[platform];
+  if (!prev) return undefined;
+  const metrics: Recent = {};
+  for (const [metric, source] of Object.entries(prev.sources) as [Metric, Source][]) {
+    if (source === "buffer") metrics[metric] = prev.metrics[metric];
+  }
+  return Object.keys(metrics).length > 0 ? metrics : undefined;
+}
+
 const recent: NonNullable<Stats["recent"]> = { ...previous.recent };
 for (const platform of ["instagram", "threads", "x"] as const) {
   const fromApi = api[platform];
-  const fromBuffer = buf?.recent[platform];
+  // If Buffer itself failed, reuse the numbers it gave last time.
+  const fromBuffer = buf
+    ? buf.recent[platform]
+    : previousFromBuffer(platform);
   if (!fromApi && !fromBuffer) continue;
   const merged: NonNullable<Stats["recent"]>[PostPlatform] = { metrics: {}, sources: {} };
   const metrics = new Set([...Object.keys(fromApi ?? {}), ...Object.keys(fromBuffer ?? {})]) as Set<Metric>;
@@ -444,6 +697,14 @@ const next: Stats = {
     ...recentDetails,
   },
   recent,
+  // Per platform: a source that failed keeps its previous top posts.
+  top: {
+    ...previous.top,
+    ...(yt && { youtube: yt.top }),
+    ...(ig && { instagram: ig.top }),
+    ...(th && { threads: th.top }),
+    ...(gh && { github: gh.top }),
+  },
   last30Days:
     Object.keys(recent).length > 0
       ? {
@@ -463,6 +724,16 @@ const changed =
   JSON.stringify({ ...previous, updatedAt: null });
 if (changed) {
   next.updatedAt = new Date().toISOString();
+}
+
+// Remove thumbnails no longer in any top list.
+if (existsSync(THUMBS_DIR)) {
+  const used = new Set(
+    Object.values(next.top ?? {}).flatMap((posts) => posts?.map((p) => p.image) ?? [])
+  );
+  for (const file of readdirSync(THUMBS_DIR)) {
+    if (!used.has(THUMBS_PUBLIC + file)) rmSync(new URL(file, THUMBS_DIR));
+  }
 }
 
 writeFileSync(OUT, JSON.stringify(next, null, 2) + "\n");

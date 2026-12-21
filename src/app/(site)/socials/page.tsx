@@ -1,6 +1,7 @@
 import { PageHeader } from "@/components/page-header";
 import type { Metadata } from "next";
 import { buildMetadata, ogImagePath } from "@/lib/seo";
+import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { SocialIcon } from "@/components/social-icon";
 import {
@@ -10,12 +11,13 @@ import {
   TOTAL_FOLLOWERS,
   formatFollowers,
   type Social,
+  type TopPost,
 } from "@/lib/socials";
 
 export const metadata: Metadata = buildMetadata({
   title: "Socials",
   description:
-    "Where Kshitiz Kamal posts about homelabs, smart home, DIY and Raspberry Pi, with follower counts and recent post stats.",
+    "Where Kshitiz Kamal posts about homelabs, smart home, DIY and Raspberry Pi, with follower counts, recent post stats and top posts.",
   path: "/socials",
   image: ogImagePath("page", "socials"),
 });
@@ -60,9 +62,12 @@ export default function SocialsPage() {
         <SectionHeading id="followers-heading" title="By platform">
           {tracked} of {SOCIALS.length} tracked
         </SectionHeading>
-        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <ul className="grid grid-cols-1 sm:grid-cols-2 sm:grid-flow-row-dense gap-2.5">
           {SOCIALS.map((social) => (
-            <li key={social.platform}>
+            <li
+              key={social.platform}
+              className={social.top.length > 0 ? "sm:col-span-2" : undefined}
+            >
               <FollowerTile social={social} />
             </li>
           ))}
@@ -103,29 +108,26 @@ function SectionHeading({
 }
 
 function FollowerTile({ social }: { social: Social }) {
-  const { followers, followersSource, details } = social;
-  return (
-    <a
-      href={social.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="group flex h-full flex-col gap-4 rounded-lg border border-border px-4 py-4 hover:border-muted hover:bg-card transition-colors"
-    >
-      <span className="flex items-center gap-3">
-        <SocialIcon
-          platform={social.platform}
-          size={18}
-          className="shrink-0 text-muted group-hover:text-foreground transition-colors"
-        />
-        <span className="flex flex-col min-w-0">
-          <span className="text-sm text-foreground">{social.label}</span>
-          <span className="text-xs text-subtle truncate">{social.handle}</span>
-        </span>
-        <ArrowUpRight
-          size={13}
-          className="ml-auto text-subtle group-hover:text-foreground transition-colors"
-        />
+  const { followers, followersSource, details, top } = social;
+  const header = (
+    <>
+      <SocialIcon
+        platform={social.platform}
+        size={18}
+        className="shrink-0 text-muted group-hover:text-foreground transition-colors"
+      />
+      <span className="flex flex-col min-w-0">
+        <span className="text-sm text-foreground">{social.label}</span>
+        <span className="text-xs text-subtle truncate">{social.handle}</span>
       </span>
+      <ArrowUpRight
+        size={13}
+        className="ml-auto text-subtle group-hover:text-foreground transition-colors"
+      />
+    </>
+  );
+  const body = (
+    <>
       <span className="flex items-baseline justify-between gap-3">
         {followers !== undefined ? (
           <span
@@ -148,6 +150,113 @@ function FollowerTile({ social }: { social: Social }) {
         </span>
       </span>
       {details.length > 0 && <DetailGrid details={details} />}
+    </>
+  );
+
+  // No previews: the whole card links to the profile.
+  if (top.length === 0) {
+    return (
+      <a
+        href={social.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="group flex h-full flex-col gap-4 rounded-lg border border-border px-4 py-4 hover:border-muted hover:bg-card transition-colors"
+      >
+        <span className="flex items-center gap-3">{header}</span>
+        {body}
+      </a>
+    );
+  }
+
+  // With previews: only the header links to the profile; each preview links
+  // to its own post.
+  return (
+    <div className="flex h-full flex-col gap-4 rounded-lg border border-border px-4 py-4">
+      <a
+        href={social.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="group -mx-2 -my-1.5 flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-card transition-colors"
+      >
+        {header}
+      </a>
+      {body}
+      <TopPosts social={social} />
+    </div>
+  );
+}
+
+const TOP_HEADING: Partial<Record<Social["platform"], string>> = {
+  youtube: "Most-watched videos",
+  instagram: "Top posts",
+  threads: "Top posts",
+  github: "Most-starred repos",
+};
+
+/** The 3 best-performing posts, videos or repos, all time. */
+function TopPosts({ social }: { social: Social }) {
+  return (
+    <div className="border-t border-border pt-3">
+      <p className="text-[0.68rem] uppercase tracking-[0.12em] text-subtle mb-3">
+        {TOP_HEADING[social.platform] ?? "Top posts"}
+      </p>
+      <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0">
+        {social.top.map((post) => (
+          <li key={post.id} className="w-[62%] shrink-0 snap-start sm:w-auto">
+            <TopPostCard post={post} platform={social.platform} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function TopPostCard({ post, platform }: { post: TopPost; platform: Social["platform"] }) {
+  // YouTube thumbnails are 16:9; reels and Threads videos are cropped to 3:4.
+  const shape = platform === "youtube" ? "aspect-video" : "aspect-[3/4]";
+  const stats = post.stats
+    .map((s) => `${formatFollowers(s.value)} ${s.label.toLowerCase()}`)
+    .join(" · ");
+
+  return (
+    <a
+      href={post.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group flex h-full flex-col gap-2"
+    >
+      {post.image ? (
+        <span
+          className={`relative block ${shape} overflow-hidden rounded-md border border-border bg-card`}
+        >
+          <Image
+            src={post.image}
+            alt={post.text || `${platform} post`}
+            fill
+            sizes="(min-width: 640px) 220px, 62vw"
+            className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          />
+        </span>
+      ) : platform === "github" ? (
+        <span className="flex min-h-[6.5rem] flex-col gap-1.5 rounded-md border border-border bg-card px-3 py-3 group-hover:border-muted transition-colors">
+          <span className="font-mono text-xs text-foreground truncate">{post.note}</span>
+          <span className="text-xs leading-relaxed text-muted line-clamp-3">{post.text}</span>
+        </span>
+      ) : (
+        <span
+          className={`flex ${shape} overflow-hidden rounded-md border border-border bg-card px-3 py-3 group-hover:border-muted transition-colors`}
+        >
+          <span className="font-serif text-sm italic leading-snug text-foreground line-clamp-[9]">
+            &ldquo;{post.text}&rdquo;
+          </span>
+        </span>
+      )}
+      {post.image && post.text && (
+        <span className="text-xs leading-snug text-muted line-clamp-2 group-hover:text-foreground transition-colors">
+          {post.text}
+        </span>
+      )}
+      <span className="mt-auto text-xs text-subtle tabular-nums">{stats}</span>
     </a>
   );
 }
