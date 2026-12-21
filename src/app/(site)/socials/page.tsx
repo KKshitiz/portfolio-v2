@@ -6,6 +6,7 @@ import {
   RECENT_ACTIVITY,
   SOCIALS,
   STATS_UPDATED_AT,
+  TOTAL_FOLLOWERS,
   formatFollowers,
   type Social,
 } from "@/lib/socials";
@@ -31,6 +32,7 @@ function formatTimestamp(iso: string): string {
 }
 
 const exact = new Intl.NumberFormat("en-US");
+const listFormat = new Intl.ListFormat("en", { style: "long", type: "conjunction" });
 
 export default function SocialsPage() {
   const tracked = SOCIALS.filter((s) => s.followers !== undefined).length;
@@ -44,8 +46,15 @@ export default function SocialsPage() {
         intro="Where I post about homelabs, smart home, DIY and Raspberry Pi, and how it's going."
       />
 
+      <section aria-labelledby="totals-heading">
+        <SectionHeading id="totals-heading" title="Totals">
+          All platforms
+        </SectionHeading>
+        <TotalsCard tracked={tracked} />
+      </section>
+
       <section aria-labelledby="followers-heading">
-        <SectionHeading id="followers-heading" title="Followers">
+        <SectionHeading id="followers-heading" title="By platform">
           {tracked} of {SOCIALS.length} tracked
         </SectionHeading>
         <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -57,42 +66,15 @@ export default function SocialsPage() {
         </ul>
       </section>
 
-      <section aria-labelledby="activity-heading">
-        <SectionHeading id="activity-heading" title="Last 30 days">
-          Instagram, Threads and X
-        </SectionHeading>
-        {RECENT_ACTIVITY ? (
-          <>
-            <dl className="grid grid-cols-3 gap-2.5">
-              <StatTile label="Posts" value={RECENT_ACTIVITY.posts} />
-              <StatTile label="Likes" value={RECENT_ACTIVITY.likes} />
-              <StatTile label="Comments" value={RECENT_ACTIVITY.comments} />
-            </dl>
-            {RECENT_ACTIVITY.metricsUpdatedAt && (
-              <p className="mt-3 text-xs text-subtle">
-                Post metrics as of{" "}
-                {formatTimestamp(RECENT_ACTIVITY.metricsUpdatedAt)}, via
-                Buffer.
-              </p>
-            )}
-          </>
-        ) : (
-          <EmptyState>
-            No post stats yet. They&apos;ll show up after the next daily
-            update.
-          </EmptyState>
-        )}
-      </section>
-
       <p className="text-xs text-subtle border-t border-border pt-6">
         {STATS_UPDATED_AT ? (
           <>Last updated {formatTimestamp(STATS_UPDATED_AT)}.</>
         ) : (
           <>Not updated yet.</>
         )}{" "}
-        Counts marked &ldquo;updated daily&rdquo; come straight from each
-        platform&apos;s API. Last-30-day numbers for Instagram, Threads and X
-        come from Buffer and cover posts published in that window.
+        Follower counts come straight from each platform&apos;s API. Last-30-day
+        numbers cover posts published in that window: they come from the
+        platform&apos;s own API where it allows, and from Buffer otherwise.
       </p>
     </div>
   );
@@ -191,20 +173,76 @@ function DetailGrid({ details }: { details: Social["details"] }) {
           </div>
         ))}
       </dl>
+      <SourceNote details={details.slice(0, 3)} />
     </div>
   );
 }
 
-function StatTile({ label, value }: { label: string; value: number }) {
+/** Says which numbers came from Buffer rather than the platform's own API. */
+function SourceNote({ details }: { details: Social["details"] }) {
+  const fromBuffer = details.filter((d) => d.source === "buffer");
+  if (fromBuffer.length === 0) return null;
+  const text =
+    fromBuffer.length === details.length
+      ? "via Buffer"
+      : `${listFormat.format(fromBuffer.map((d) => d.label.toLowerCase()))} via Buffer`;
+  return <p className="mt-2 text-[0.68rem] text-subtle">{text}</p>;
+}
+
+function TotalsCard({ tracked }: { tracked: number }) {
+  const recent = RECENT_ACTIVITY;
   return (
-    <div className="rounded-lg border border-border px-4 py-4">
-      <dt className="text-xs text-subtle mb-2">{label}</dt>
+    <div className="rounded-lg border border-border px-5 py-5 sm:px-6 sm:py-6">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+        <div>
+          <p className="text-xs text-subtle mb-1">Followers</p>
+          {TOTAL_FOLLOWERS > 0 ? (
+            <p
+              className="font-serif text-5xl sm:text-6xl tracking-tight tabular-nums"
+              title={`${exact.format(TOTAL_FOLLOWERS)} followers`}
+            >
+              {formatFollowers(TOTAL_FOLLOWERS)}
+            </p>
+          ) : (
+            <p className="font-serif text-5xl tracking-tight text-subtle">&mdash;</p>
+          )}
+        </div>
+        <p className="text-xs text-subtle pb-2">
+          across {tracked} of {SOCIALS.length} profiles
+        </p>
+      </div>
+
+      <div className="mt-5 border-t border-border pt-4">
+        <p className="text-[0.68rem] uppercase tracking-[0.12em] text-subtle mb-3">
+          Last 30 days · Instagram, Threads and X
+        </p>
+        {recent ? (
+          <dl className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-4">
+            <TotalStat label="Posts" value={recent.posts} />
+            {recent.views !== undefined && <TotalStat label="Views" value={recent.views} />}
+            <TotalStat label="Likes" value={recent.likes} />
+            <TotalStat label="Comments" value={recent.comments} />
+          </dl>
+        ) : (
+          <EmptyState>
+            No post stats yet. They&apos;ll show up after the next daily update.
+          </EmptyState>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function TotalStat({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="flex flex-col gap-0.5">
       <dd
         className="font-serif text-2xl sm:text-3xl tracking-tight tabular-nums"
         title={exact.format(value)}
       >
         {formatFollowers(value)}
       </dd>
+      <dt className="order-first text-xs text-subtle">{label}</dt>
     </div>
   );
 }

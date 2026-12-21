@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T13:29:29.000Z",
+  "updatedAt": "2026-12-21T13:33:29.335Z",
   "followers": {
     "github": 137,
     "youtube": 110,
@@ -34,49 +34,107 @@
     "threads": [
       {
         "label": "Views",
-        "value": 60284,
-        "period": "30d"
+        "value": 60288,
+        "period": "30d",
+        "source": "api"
       },
       {
         "label": "Likes",
         "value": 527,
-        "period": "30d"
+        "period": "30d",
+        "source": "api"
       },
       {
         "label": "Reposts",
         "value": 36,
-        "period": "30d"
+        "period": "30d",
+        "source": "api"
       }
     ],
     "instagram": [
       {
         "label": "Views",
         "value": 2845603,
-        "period": "30d"
+        "period": "30d",
+        "source": "buffer"
       },
       {
         "label": "Likes",
-        "value": 71157,
-        "period": "30d"
+        "value": 71447,
+        "period": "30d",
+        "source": "api"
       },
       {
         "label": "Saves",
         "value": 85988,
-        "period": "30d"
+        "period": "30d",
+        "source": "buffer"
       }
     ],
     "x": [
       {
         "label": "Posts",
         "value": 1,
-        "period": "30d"
+        "period": "30d",
+        "source": "buffer"
       }
     ]
   },
+  "recent": {
+    "instagram": {
+      "metrics": {
+        "posts": 9,
+        "likes": 71447,
+        "comments": 1089,
+        "views": 2845603,
+        "saves": 85988
+      },
+      "sources": {
+        "posts": "api",
+        "likes": "api",
+        "comments": "api",
+        "views": "buffer",
+        "saves": "buffer"
+      }
+    },
+    "threads": {
+      "metrics": {
+        "posts": 8,
+        "views": 60288,
+        "likes": 527,
+        "comments": 27,
+        "reposts": 36
+      },
+      "sources": {
+        "posts": "api",
+        "views": "api",
+        "likes": "api",
+        "comments": "api",
+        "reposts": "api"
+      }
+    },
+    "x": {
+      "metrics": {
+        "posts": 1,
+        "likes": 0,
+        "comments": 0,
+        "reposts": 0,
+        "impressions": 0
+      },
+      "sources": {
+        "posts": "buffer",
+        "likes": "buffer",
+        "comments": "buffer",
+        "reposts": "buffer",
+        "impressions": "buffer"
+      }
+    }
+  },
   "last30Days": {
-    "posts": 25,
-    "likes": 71684,
-    "comments": 1112,
+    "posts": 18,
+    "views": 2905891,
+    "likes": 71974,
+    "comments": 1116,
     "metricsUpdatedAt": "2026-12-21T11:59:10.591Z"
   }
 }

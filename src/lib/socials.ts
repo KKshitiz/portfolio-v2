@@ -18,6 +18,8 @@ export type SocialDetail = {
   value: number;
   /** "total" = all time, "30d" = posts from the last 30 days. */
   period: "total" | "30d";
+  /** Where a 30-day number came from: the platform's own API, or Buffer. */
+  source?: "api" | "buffer";
 };
 
 export type Social = {
@@ -99,6 +101,7 @@ export const STATS_UPDATED_AT = stats.updatedAt as string | null;
 
 export type RecentActivity = {
   posts: number;
+  views?: number;
   likes: number;
   comments: number;
   metricsUpdatedAt: string | null;
@@ -106,6 +109,12 @@ export type RecentActivity = {
 
 /** Last-30-day totals across Instagram, Threads and X (via Buffer). */
 export const RECENT_ACTIVITY = stats.last30Days as RecentActivity | null;
+
+/** Followers across every platform with a count. */
+export const TOTAL_FOLLOWERS = SOCIALS.reduce(
+  (total, social) => total + (social.followers ?? 0),
+  0
+);
 
 /** 12400 -> "12.4K" */
 export function formatFollowers(count: number): string {
