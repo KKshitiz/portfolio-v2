@@ -1,5 +1,6 @@
-import { ExternalLink, GitFork, Github, Star } from "lucide-react";
+import { ArrowUpRight, GitFork, Github, Star } from "lucide-react";
 import type { Metadata } from "next";
+import { PageHeader, rise } from "@/components/page-header";
 import { getAllProjects, type ProjectFrontmatter, type Post } from "@/lib/content";
 import { getManyRepoStats, type RepoStats } from "@/lib/github";
 
@@ -20,18 +21,20 @@ export default async function ProjectsPage() {
   );
 
   return (
-    <section>
-      <header className="mb-12">
-        <h1 className="font-serif text-4xl tracking-tight mb-3">Projects</h1>
-        <p className="text-muted">
-          Things I&apos;ve designed, built, and shipped.
-        </p>
-      </header>
+    <section data-wide>
+      <PageHeader
+        section="/projects"
+        label={`Projects · ${projects.length} shipped`}
+        title="Projects"
+        intro="Things I've designed, built, and shipped."
+      />
 
-      <ul className="flex flex-col">
-        {projects.map((project) => (
+      <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
+        {projects.map((project, i) => (
           <ProjectRow
             key={project.slug}
+            index={i}
+            wide={i === 0 && projects.length % 2 === 1}
             project={project}
             stats={
               project.frontmatter.repo
@@ -48,9 +51,13 @@ export default async function ProjectsPage() {
 function ProjectRow({
   project,
   stats,
+  index,
+  wide,
 }: {
   project: Post<ProjectFrontmatter>;
   stats: RepoStats | null;
+  index: number;
+  wide: boolean;
 }) {
   const { name, description, hostedUrl, repo, tags } = project.frontmatter;
 
@@ -59,51 +66,22 @@ function ProjectRow({
   const extraTags = (tags ?? []).filter(
     (tag) => tag.toLowerCase() !== stats?.language?.toLowerCase()
   );
+  const chips = [...(stats?.language ? [stats.language] : []), ...extraTags];
 
   return (
-    <li className="py-7 border-t border-border first:border-t-0 first:pt-0">
-      <div className="flex items-baseline justify-between gap-4 mb-1.5">
-        <h2 className="font-serif text-xl tracking-tight">
-          {hostedUrl ? (
-            <a
-              href={hostedUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group inline-flex items-baseline gap-1.5 hover:text-link transition-colors"
-            >
-              {name}
-              <ExternalLink
-                size={13}
-                className="text-subtle group-hover:text-link transition-colors shrink-0"
-              />
-            </a>
-          ) : (
-            name
-          )}
-        </h2>
-        {repo && (
-          <a
-            href={stats?.url ?? `https://github.com/${repo}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`${name} on GitHub`}
-            className="text-subtle hover:text-foreground transition-colors shrink-0"
-          >
-            <Github size={16} />
-          </a>
-        )}
-      </div>
-
-      <p className="text-muted leading-relaxed mb-3">{description}</p>
-
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-subtle">
+    <li
+      className={`tile tile-link rise group/tile min-h-[18rem] ${wide ? "md:col-span-2 md:min-h-[20rem] md:p-8" : ""}`}
+      style={rise(3 + index)}
+    >
+      <div className="flex items-start justify-between gap-4">
+        <p className="kicker">
+          <b>{String(index + 1).padStart(2, "0")}</b>&nbsp;&nbsp;
+          {project.frontmatter.featured ? "Featured" : "Project"}
+        </p>
         {/* Live from the GitHub API; absent when the repo is private or the
             API is unavailable, in which case the curated tags still render. */}
         {stats && (
-          <>
-            {stats.language && (
-              <span className="text-muted">{stats.language}</span>
-            )}
+          <div className="flex items-center gap-3 font-mono text-[0.7rem] text-subtle">
             <span className="inline-flex items-center gap-1">
               <Star size={12} />
               {stats.stars}
@@ -114,18 +92,74 @@ function ProjectRow({
                 {stats.forks}
               </span>
             )}
-            <span>
-              updated{" "}
+          </div>
+        )}
+      </div>
+
+      <div className="mt-auto pt-10">
+        <h2 className={`font-serif tracking-tight ${wide ? "text-4xl sm:text-5xl" : "text-3xl"}`}>
+          {hostedUrl ? (
+            <a
+              href={hostedUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-highlight"
+            >
+              {name}
+            </a>
+          ) : (
+            name
+          )}
+        </h2>
+        <p className={`mt-3 leading-relaxed text-muted ${wide ? "max-w-xl text-lg" : ""}`}>{description}</p>
+
+        {chips.length > 0 && (
+          <ul className="mt-5 flex flex-wrap gap-1.5">
+            {chips.map((chip) => (
+              <li
+                key={chip}
+                className="rounded-full border border-border px-2.5 py-0.5 font-mono text-[0.68rem] text-subtle"
+              >
+                {chip}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-border pt-5">
+          {hostedUrl && (
+            <a
+              href={hostedUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 rounded-full bg-highlight px-3.5 py-1.5 font-mono text-[0.7rem] uppercase tracking-wider text-background transition-opacity hover:opacity-85"
+            >
+              Visit
+              <ArrowUpRight size={13} />
+            </a>
+          )}
+          {repo && (
+            <a
+              href={stats?.url ?? `https://github.com/${repo}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${name} on GitHub`}
+              className="inline-flex items-center gap-1.5 rounded-full border border-border px-3.5 py-1.5 font-mono text-[0.7rem] uppercase tracking-wider text-muted transition-colors hover:border-[var(--border-strong)] hover:text-foreground"
+            >
+              <Github size={13} />
+              Code
+            </a>
+          )}
+          {stats && (
+            <span className="ml-auto font-mono text-[0.68rem] uppercase tracking-wider text-subtle">
+              Updated{" "}
               {new Date(stats.pushedAt).toLocaleDateString("en-US", {
                 month: "short",
                 year: "numeric",
               })}
             </span>
-          </>
-        )}
-        {extraTags.length > 0 && (
-          <span className="text-subtle">{extraTags.join(" · ")}</span>
-        )}
+          )}
+        </div>
       </div>
     </li>
   );

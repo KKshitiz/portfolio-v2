@@ -1,0 +1,11 @@
+# From the InBody app CSV export. leanMassKg = weight − body fat mass (fat-free mass).
+date: "2026-10-30"
+device: InBody 370S
+weightKg: 72.1
+skeletalMuscleKg: 34.0
+bodyFatKg: 12.3
+bodyFatPct: 17.1
+leanMassKg: 59.8
+visceralFatLevel: 5
+bmrKcal: 1661
+score: 80

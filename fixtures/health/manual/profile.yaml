@@ -1,0 +1,10 @@
+# SAMPLE profile for local development. The real one lives in content/health/profile.yaml.
+heightM: 1.78
+# Picks the age group for the typical ranges in the (i) tooltips.
+birthYear: 2000
+sex: male
+routine: "7–8 hours of sleep, mostly home-cooked food, 3 gym sessions and 3 runs a week."
+sources:
+  - Amazfit T-Rex 3 (Zepp)
+  - Hevy
+  - InBody 570

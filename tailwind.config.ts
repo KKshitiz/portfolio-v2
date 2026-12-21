@@ -16,6 +16,8 @@ export default {
         accent: "var(--accent)",
         card: "var(--card)",
         link: "var(--link)",
+        highlight: "var(--highlight)",
+        "border-strong": "var(--border-strong)",
       },
       fontFamily: {
         sans: ["var(--font-geist-sans)", "system-ui", "sans-serif"],
