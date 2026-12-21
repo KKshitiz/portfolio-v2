@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildMetadata, ogImagePath } from "@/lib/seo";
 import { ActivityFeed, InfoTip, LiftList, MetricHeader, SportList } from "@/components/health/blocks";
 import { BloodPanel, BodyPanel } from "@/components/health/biomarkers";
 import { BAND_COLOR, BAND_LABEL, BandLegend, ReadinessBars, TrainingHeatmap } from "@/components/health/calendar-grids";
@@ -29,12 +30,14 @@ import {
 } from "@/lib/health/stats";
 import type { Day } from "@/lib/health/schema";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: "Health",
   description: "My sleep, recovery, training and biomarkers, updated automatically from my watch and apps.",
-  // Stays out of search until the real data feed is live.
-  robots: { index: false, follow: true },
-};
+  path: "/health",
+  image: ogImagePath("page", "health"),
+  // Stays out of search (and out of src/app/sitemap.ts) until the real data feed is live.
+  noindex: true,
+});
 
 // Matches the revalidate window on the data fetches in src/lib/health/data.ts.
 export const revalidate = 3600;

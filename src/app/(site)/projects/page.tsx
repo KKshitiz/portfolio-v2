@@ -1,13 +1,25 @@
 import { ArrowUpRight, GitFork, Github, Star } from "lucide-react";
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/json-ld";
+import {
+  absoluteUrl,
+  breadcrumbSchema,
+  buildMetadata,
+  graph,
+  ogImagePath,
+  PERSON_ID,
+} from "@/lib/seo";
 import { PageHeader, rise } from "@/components/page-header";
 import { getAllProjects, type ProjectFrontmatter, type Post } from "@/lib/content";
 import { getManyRepoStats, type RepoStats } from "@/lib/github";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: "Projects",
-  description: "Things I've designed, built, and shipped.",
-};
+  description:
+    "Apps and open-source projects designed, built and shipped by Kshitiz Kamal, from Flutter mobile apps to Next.js web apps.",
+  path: "/projects",
+  image: ogImagePath("page", "projects"),
+});
 
 // Matches the revalidate window on the GitHub fetches in src/lib/github.ts.
 export const revalidate = 3600;
@@ -22,6 +34,35 @@ export default async function ProjectsPage() {
 
   return (
     <section data-wide>
+      <JsonLd
+        data={graph(
+          {
+            "@type": "ItemList",
+            name: "Projects by Kshitiz Kamal",
+            url: absoluteUrl("/projects"),
+            itemListElement: projects.map((project, i) => {
+              const { name, description, hostedUrl, repo, tags } = project.frontmatter;
+              return {
+                "@type": "ListItem",
+                position: i + 1,
+                item: {
+                  "@type": repo ? "SoftwareSourceCode" : "CreativeWork",
+                  name,
+                  description,
+                  ...(hostedUrl ? { url: hostedUrl } : {}),
+                  ...(repo ? { codeRepository: `https://github.com/${repo}` } : {}),
+                  ...(tags?.length ? { keywords: tags } : {}),
+                  author: { "@id": PERSON_ID },
+                },
+              };
+            }),
+          },
+          breadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "Projects", path: "/projects" },
+          ])
+        )}
+      />
       <PageHeader
         section="/projects"
         label={`Projects · ${projects.length} shipped`}

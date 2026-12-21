@@ -1,5 +1,15 @@
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/json-ld";
+import {
+  absoluteUrl,
+  breadcrumbSchema,
+  buildMetadata,
+  graph,
+  ogImagePath,
+  PERSON_ID,
+  WEBSITE_ID,
+} from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
@@ -22,19 +32,18 @@ export async function generateMetadata({
   const post = getBlogPost(slug);
   if (!post) return { title: "Post not found" };
 
-  const { title, description, image, date } = post.frontmatter;
+  const { title, description, image, date, updated, tags } = post.frontmatter;
 
-  return {
+  return buildMetadata({
     title,
     description,
-    openGraph: {
-      title,
-      description,
-      type: "article",
-      publishedTime: date,
-      images: image ? [image] : undefined,
-    },
-  };
+    path: `/blogs/${slug}`,
+    image: image || ogImagePath("blogs", slug),
+    type: "article",
+    publishedTime: date,
+    modifiedTime: updated ?? undefined,
+    tags,
+  });
 }
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
@@ -45,10 +54,37 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     notFound();
   }
 
-  const { title, date, tags, description } = post.frontmatter;
+  const { title, date, updated, tags, description, image } = post.frontmatter;
+  const url = absoluteUrl(`/blogs/${slug}`);
 
   return (
     <article>
+      <JsonLd
+        data={graph(
+          {
+            "@type": "BlogPosting",
+            "@id": `${url}#article`,
+            headline: title,
+            description,
+            url,
+            mainEntityOfPage: url,
+            datePublished: date,
+            dateModified: updated || date,
+            image: absoluteUrl(image || ogImagePath("blogs", slug)),
+            keywords: tags,
+            wordCount: post.content.trim().split(/\s+/).length,
+            inLanguage: "en",
+            author: { "@id": PERSON_ID },
+            publisher: { "@id": PERSON_ID },
+            isPartOf: { "@id": WEBSITE_ID },
+          },
+          breadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "Writing", path: "/blogs" },
+            { name: title, path: `/blogs/${slug}` },
+          ])
+        )}
+      />
       <Link
         href="/blogs"
         className="rise mb-12 inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 font-mono text-[0.7rem] uppercase tracking-wider text-subtle transition-colors hover:border-[var(--border-strong)] hover:text-foreground"

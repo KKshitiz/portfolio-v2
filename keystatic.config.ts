@@ -61,6 +61,11 @@ export default config({
           label: "Publish date",
           defaultValue: { kind: "today" },
         }),
+        updated: fields.date({
+          label: "Last updated",
+          description:
+            "Optional. Set when you meaningfully revise the post; search engines and the sitemap use it.",
+        }),
         description: fields.text({
           label: "Description",
           multiline: true,

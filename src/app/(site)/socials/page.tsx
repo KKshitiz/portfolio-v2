@@ -1,5 +1,6 @@
 import { PageHeader } from "@/components/page-header";
 import type { Metadata } from "next";
+import { buildMetadata, ogImagePath } from "@/lib/seo";
 import { ArrowUpRight } from "lucide-react";
 import { SocialIcon } from "@/components/social-icon";
 import {
@@ -10,11 +11,13 @@ import {
   type Social,
 } from "@/lib/socials";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: "Socials",
   description:
     "Where Kshitiz Kamal posts about homelabs, smart home, DIY and Raspberry Pi, with follower counts and recent post stats.",
-};
+  path: "/socials",
+  image: ogImagePath("page", "socials"),
+});
 
 /** Shown in IST: the page is rendered on the server, so there's no hydration mismatch. */
 function formatTimestamp(iso: string): string {

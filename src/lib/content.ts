@@ -7,6 +7,8 @@ const CONTENT_ROOT = path.join(process.cwd(), "content");
 export interface BlogFrontmatter {
   title: string;
   date: string;
+  /** Last substantive edit; drives article:modified_time and the sitemap. */
+  updated?: string;
   description: string;
   tags: string[];
   image?: string;
