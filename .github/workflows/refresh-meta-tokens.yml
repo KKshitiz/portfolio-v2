@@ -1,0 +1,60 @@
+# Keeps the Meta tokens (THREADS_TOKEN, and INSTAGRAM_TOKEN if it's an
+# Instagram Login token) from expiring: once a week it refreshes them, which
+# gives each another 60 days, and saves the new values back as repo secrets.
+#
+# Saving secrets needs a token the default GITHUB_TOKEN can't provide. Create a
+# fine-grained personal access token limited to this repo with
+# "Secrets: Read and write", and store it as the repo secret SECRETS_PAT.
+name: Refresh Meta tokens
+
+on:
+  schedule:
+    - cron: "0 2 * * 1" # Mondays, 07:30 IST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: refresh-meta-tokens
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Check SECRETS_PAT
+        env:
+          SECRETS_PAT: ${{ secrets.SECRETS_PAT }}
+        run: |
+          if [ -z "$SECRETS_PAT" ]; then
+            echo "::error::Add a SECRETS_PAT repo secret (see the comment at the top of this workflow)."
+            exit 1
+          fi
+
+      - name: Refresh tokens
+        run: node scripts/refresh-meta-tokens.mts
+        env:
+          TOKEN_OUT_DIR: ${{ runner.temp }}/tokens
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+          INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+
+      - name: Save new tokens as repo secrets
+        env:
+          GH_TOKEN: ${{ secrets.SECRETS_PAT }}
+          TOKEN_DIR: ${{ runner.temp }}/tokens
+        run: |
+          shopt -s nullglob
+          for file in "$TOKEN_DIR"/*; do
+            name="$(basename "$file")"
+            gh secret set "$name" --repo "$GITHUB_REPOSITORY" < "$file"
+            echo "Saved $name"
+          done
+          rm -rf "$TOKEN_DIR"

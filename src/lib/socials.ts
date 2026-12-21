@@ -2,15 +2,25 @@
  * Single source of truth for social profiles. Used by the home page
  * and the site footer. Order here is the order shown on the site.
  *
- * `followers` is optional. GitHub, YouTube and Instagram counts are
+ * `followers` is optional. GitHub, YouTube, Instagram and Threads counts are
  * filled in automatically from content/social-stats.json, which a daily
  * GitHub Action updates (scripts/update-social-stats.mts). For the rest
- * (LinkedIn, X, Threads) type a number here by hand, or leave it out.
+ * (LinkedIn, X) type a number here by hand, or leave it out.
  * An automatic count wins over a hand-typed one.
  */
 import stats from "../../content/social-stats.json";
 
 export type SocialPlatform = "instagram" | "youtube" | "threads" | "linkedin" | "github" | "x";
+
+/** An extra number for a platform's card, e.g. total views on YouTube. */
+export type SocialDetail = {
+  label: string;
+  value: number;
+  /** "total" = all time, "30d" = posts from the last 30 days. */
+  period: "total" | "30d";
+  /** Where a 30-day number came from: the platform's own API, or Buffer. */
+  source?: "api" | "buffer";
+};
 
 export type Social = {
   platform: SocialPlatform;
@@ -20,9 +30,11 @@ export type Social = {
   followers?: number;
   /** "auto" when the count comes from the daily stats job. */
   followersSource?: "auto" | "manual";
+  /** Extra numbers from the daily stats job. Empty when there are none. */
+  details: SocialDetail[];
 };
 
-const CURATED: Social[] = [
+const CURATED: Omit<Social, "details">[] = [
   {
     platform: "instagram",
     label: "Instagram",
@@ -65,7 +77,15 @@ const autoFollowers = stats.followers as Partial<
   Record<SocialPlatform, number>
 >;
 
-export const SOCIALS: Social[] = CURATED.map((social) => {
+const autoDetails = ((stats as { details?: unknown }).details ?? {}) as Partial<
+  Record<SocialPlatform, SocialDetail[]>
+>;
+
+export const SOCIALS: Social[] = CURATED.map((curated) => {
+  const social: Social = {
+    ...curated,
+    details: autoDetails[curated.platform] ?? [],
+  };
   const auto = autoFollowers[social.platform];
   if (auto !== undefined) {
     return { ...social, followers: auto, followersSource: "auto" };
@@ -81,6 +101,7 @@ export const STATS_UPDATED_AT = stats.updatedAt as string | null;
 
 export type RecentActivity = {
   posts: number;
+  views?: number;
   likes: number;
   comments: number;
   metricsUpdatedAt: string | null;
@@ -88,6 +109,12 @@ export type RecentActivity = {
 
 /** Last-30-day totals across Instagram, Threads and X (via Buffer). */
 export const RECENT_ACTIVITY = stats.last30Days as RecentActivity | null;
+
+/** Followers across every platform with a count. */
+export const TOTAL_FOLLOWERS = SOCIALS.reduce(
+  (total, social) => total + (social.followers ?? 0),
+  0
+);
 
 /** 12400 -> "12.4K" */
 export function formatFollowers(count: number): string {
