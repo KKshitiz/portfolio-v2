@@ -7,11 +7,19 @@ const HEAT_LABELS = ["Rest", "Light", "Moderate", "Hard", "All out"];
 
 /** Training load per day for the past year, contributions-graph style. */
 export function TrainingHeatmap({ weeks }: { weeks: HeatCell[][] }) {
-  // Month label above the first week that starts in that month.
-  const monthLabels = weeks.map((week, i) => {
+  // Month label above the first week that starts in that month. A label needs
+  // about three columns; when two land closer than that (a partial first
+  // month), the earlier one is dropped.
+  const monthLabels: string[] = [];
+  let lastLabel = -Infinity;
+  weeks.forEach((week, i) => {
     const month = week[0].date.slice(0, 7);
     const prev = i > 0 ? weeks[i - 1][0].date.slice(0, 7) : null;
-    return month !== prev ? formatMonth(month) : "";
+    monthLabels.push("");
+    if (month === prev) return;
+    if (i - lastLabel < 3) monthLabels[lastLabel] = "";
+    monthLabels[i] = formatMonth(month);
+    lastLabel = i;
   });
 
   return (
@@ -46,7 +54,11 @@ export function TrainingHeatmap({ weeks }: { weeks: HeatCell[][] }) {
                   className="chart-mark aspect-square rounded-[2px]"
                   data-date={cell.date}
                   style={{ background: HEAT_COLORS[cell.level] }}
-                  data-tip={`${cell.level === 0 ? "Rest" : `Load ${Math.round(cell.load)}`}\n${HEAT_LABELS[cell.level]}\n${formatDay(cell.date, true)}`}
+                  data-tip={
+                    cell.level === 0
+                      ? `Rest\n${formatDay(cell.date, true)}`
+                      : `Load ${Math.round(cell.load)}\n${HEAT_LABELS[cell.level]}\n${formatDay(cell.date, true)}`
+                  }
                 />
               )
             )}

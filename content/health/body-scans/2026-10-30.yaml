@@ -9,3 +9,14 @@ leanMassKg: 59.8
 visceralFatLevel: 5
 bmrKcal: 1661
 score: 80
+waistHipRatio: 0.96
+bodyWaterL: 44.0
+proteinKg: 11.9
+mineralKg: 3.92
+# Segmental analysis: lean (fat-free) and fat mass per body part.
+segments:
+  rightArm: { leanKg: 3.78, fatKg: 0.5 }
+  leftArm: { leanKg: 3.75, fatKg: 0.5 }
+  trunk: { leanKg: 28.7, fatKg: 6.8 }
+  rightLeg: { leanKg: 8.61, fatKg: 1.7 }
+  leftLeg: { leanKg: 8.71, fatKg: 1.7 }

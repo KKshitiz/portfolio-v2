@@ -1,0 +1,7 @@
+name: Devils Circuit
+date: "2026-12-13"
+kind: ocr
+location: Bengaluru
+obstacles: { done: 12, total: 15 }
+photos:
+  - { src: /health/events/2026-12-13-devils-circuit/1.jpg, alt: Group of finishers celebrating at the Devils Circuit finish area }
