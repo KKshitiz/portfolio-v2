@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-21T16:51:27+05:30",
+  "sources": {
+    "hevy": "stale",
+    "zepp": "ok",
+    "intervals": "stale"
+  },
+  "lastSync": {
+    "zepp": "2026-12-21T16:51:27+05:30",
+    "hevy": "2026-12-21T11:06:46+05:30"
+  },
+  "heightM": 1.78
+}
