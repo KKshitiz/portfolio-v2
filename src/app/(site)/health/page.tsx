@@ -111,7 +111,7 @@ export default async function HealthPage() {
         {data && <p>Last synced {formatSyncTime(data.meta.generatedAt)}.</p>}
         <p>
           Sleep, recovery, steps and runs come from{" "}
-          {profile?.sources.length ? profile.sources.join(", ") : "my watch and apps"}, pulled every few hours by a
+          {profile?.sources.length ? profile.sources.join(", ") : "my watch and apps"}, pulled once a day by a
           small job on my home server. Body scans and blood tests are added by hand. Not medical advice.
           {profile?.stravaUrl && (
             <>
