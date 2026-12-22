@@ -24,6 +24,11 @@ export interface ProjectFrontmatter {
   description: string;
   hostedUrl?: string;
   repo?: string;
+  /** Screenshot of the live site, 16:9. */
+  image?: string;
+  stats?: { value: string; label: string }[];
+  /** Also show daily visitor and usage counts from PostHog (src/lib/posthog.ts). */
+  liveUsage?: boolean;
   tags?: string[];
   featured?: boolean;
   order?: number;

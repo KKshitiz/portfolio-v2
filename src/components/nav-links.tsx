@@ -17,7 +17,7 @@ export function SiteHeader() {
   const close = () => setOpen(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-[rgb(17_16_14/0.78)] backdrop-blur-xl backdrop-saturate-150">
+    <header className="sticky top-0 z-40 border-b border-border bg-[rgb(8_8_8/0.78)] backdrop-blur-xl backdrop-saturate-150">
       <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between gap-6 px-5 sm:px-8">
         <Link href="/" onClick={close} className="group flex items-center gap-2.5" aria-label="Kshitiz Kamal, home">
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-highlight font-serif text-[0.95rem] italic text-background transition-transform duration-300 group-hover:rotate-[-12deg]">
@@ -29,7 +29,7 @@ export function SiteHeader() {
         </Link>
 
         <nav aria-label="Main navigation" className="hidden md:block">
-          <ul className="flex items-center gap-0.5 rounded-full border border-border bg-[rgb(25_23_20/0.6)] p-1 shadow-[inset_0_1px_0_rgb(255_255_255/0.04)]">
+          <ul className="flex items-center gap-0.5 rounded-full border border-border bg-[rgb(16_16_16/0.6)] p-1 shadow-[inset_0_1px_0_rgb(255_255_255/0.04)]">
             {NAV_LINKS.map((item) => {
               const active = pathname.startsWith(item.link);
               return (
@@ -60,7 +60,7 @@ export function SiteHeader() {
           href={RESUME_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="hidden items-center gap-1 rounded-full border border-border px-3.5 py-1.5 font-mono text-[0.7rem] uppercase tracking-wider text-muted transition-colors hover:border-highlight hover:text-highlight md:inline-flex"
+          className="hidden items-center gap-1 rounded-full border border-border px-3.5 py-1.5 font-mono text-[0.7rem] uppercase tracking-wider text-muted transition-colors hover:border-highlight hover:text-highlight lg:inline-flex"
         >
           Résumé
           <ArrowUpRight size={13} />

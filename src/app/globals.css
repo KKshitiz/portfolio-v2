@@ -3,16 +3,16 @@
 @tailwind utilities;
 
 :root {
-  /* Warm "ink on dark paper" palette with one vermilion highlight. */
-  --background: #11100e;
+  /* Neutral near-black surfaces, cream text and one vermilion highlight. */
+  --background: #080808;
   --foreground: #efe8dc;
   --muted: #a69e90;
   --subtle: #7d766b;
-  --border: #2b2823;
-  --border-strong: #3d3831;
-  --accent: #262320;
-  --card: #191714;
-  --card-hover: #1f1d19;
+  --border: #242424;
+  --border-strong: #383838;
+  --accent: #1f1f1f;
+  --card: #101010;
+  --card-hover: #161616;
   --link: #f2825a;
   --highlight: #f2825a;
 }
@@ -34,19 +34,20 @@ body {
 
 ::selection {
   background: #f2825a;
-  color: #11100e;
+  color: #080808;
 }
 
-/* Faint film grain over the whole page so dark surfaces read as paper,
-   not flat fills. Fixed and non-interactive. */
+/* Faint film grain over the whole page so dark surfaces don't read as flat
+   fills. Greyscale and very low opacity: coloured or stronger noise tints and
+   lightens the background. Fixed and non-interactive. */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: 60;
   pointer-events: none;
-  opacity: 0.05;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.02;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* Pages read in a narrow column; a page root marked data-wide (the bento
@@ -374,12 +375,12 @@ article .micro-note .prose p {
 
 /* --- Health page charts ---------------------------------------------------- */
 /* Colours validated with the dataviz palette checker against the page
-   background (#11100e): categorical slots for sleep stages, a one-hue blue
+   background (#080808): categorical slots for sleep stages, a one-hue blue
    ramp for training load, fixed status colours for recovery bands. */
 
 :root {
-  --chart-grid: #25221e;
-  --chart-axis: #3b3731;
+  --chart-grid: #1f1f1f;
+  --chart-axis: #363636;
   --series-1: #338ced;
   --stage-deep: #338ced;
   --stage-rem: #e76624;
@@ -388,7 +389,7 @@ article .micro-note .prose p {
   --status-good: #0aac23;
   --status-warning: #fbb315;
   --status-critical: #dc3c3d;
-  --heat-0: #2a2723; /* empty cells and bar tracks: visible on the tile background */
+  --heat-0: #272727; /* empty cells and bar tracks: visible on the tile background */
   --heat-1: #0e3d7e;
   --heat-2: #1b64be;
   --heat-3: #338ced;
