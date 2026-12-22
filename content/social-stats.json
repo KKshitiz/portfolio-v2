@@ -1,13 +1,363 @@
 {
-  "updatedAt": "2026-12-21T06:08:06.344Z",
+  "updatedAt": "2026-12-22T07:50:31.247Z",
   "followers": {
     "github": 137,
-    "youtube": 109
+    "youtube": 112,
+    "threads": 223,
+    "instagram": 17005
+  },
+  "details": {
+    "github": [
+      {
+        "label": "Stars",
+        "value": 421,
+        "period": "total"
+      },
+      {
+        "label": "Public repos",
+        "value": 61,
+        "period": "total"
+      }
+    ],
+    "youtube": [
+      {
+        "label": "Total views",
+        "value": 82508,
+        "period": "total"
+      },
+      {
+        "label": "Videos",
+        "value": 20,
+        "period": "total"
+      }
+    ],
+    "threads": [
+      {
+        "label": "Views",
+        "value": 60301,
+        "period": "30d",
+        "source": "api"
+      },
+      {
+        "label": "Likes",
+        "value": 527,
+        "period": "30d",
+        "source": "api"
+      },
+      {
+        "label": "Reposts",
+        "value": 36,
+        "period": "30d",
+        "source": "api"
+      }
+    ],
+    "instagram": [
+      {
+        "label": "Views",
+        "value": 2883602,
+        "period": "30d",
+        "source": "buffer"
+      },
+      {
+        "label": "Likes",
+        "value": 72864,
+        "period": "30d",
+        "source": "api"
+      },
+      {
+        "label": "Saves",
+        "value": 86864,
+        "period": "30d",
+        "source": "buffer"
+      }
+    ],
+    "x": [
+      {
+        "label": "Posts",
+        "value": 1,
+        "period": "30d",
+        "source": "buffer"
+      },
+      {
+        "label": "Impressions",
+        "value": 20,
+        "period": "30d",
+        "source": "buffer"
+      },
+      {
+        "label": "Likes",
+        "value": 1,
+        "period": "30d",
+        "source": "buffer"
+      }
+    ]
+  },
+  "recent": {
+    "instagram": {
+      "metrics": {
+        "posts": 9,
+        "likes": 72864,
+        "comments": 1101,
+        "views": 2883602,
+        "saves": 86864
+      },
+      "sources": {
+        "posts": "api",
+        "likes": "api",
+        "comments": "api",
+        "views": "buffer",
+        "saves": "buffer"
+      }
+    },
+    "threads": {
+      "metrics": {
+        "posts": 8,
+        "views": 60301,
+        "likes": 527,
+        "comments": 27,
+        "reposts": 36
+      },
+      "sources": {
+        "posts": "api",
+        "views": "api",
+        "likes": "api",
+        "comments": "api",
+        "reposts": "api"
+      }
+    },
+    "x": {
+      "metrics": {
+        "posts": 1,
+        "likes": 1,
+        "comments": 1,
+        "reposts": 0,
+        "impressions": 20
+      },
+      "sources": {
+        "posts": "buffer",
+        "likes": "buffer",
+        "comments": "buffer",
+        "reposts": "buffer",
+        "impressions": "buffer"
+      }
+    }
+  },
+  "top": {
+    "instagram": [
+      {
+        "id": "18117261787987757",
+        "url": "https://www.instagram.com/reel/DdY32RsOVA6/",
+        "text": "Me replacing AI 🫠",
+        "date": "2026-09-17T12:36:27+0000",
+        "stats": [
+          {
+            "label": "Likes",
+            "value": 44390
+          },
+          {
+            "label": "Comments",
+            "value": 454
+          }
+        ],
+        "image": "/social/top/instagram-18117261787987757.jpg"
+      },
+      {
+        "id": "18104416433431016",
+        "url": "https://www.instagram.com/reel/Dgu0L9azd1l/",
+        "text": "Every service running on my Homelab 👨🏻‍💻 Comment down below 👇 if you know of any useful service which I've missed",
+        "date": "2026-12-09T14:42:06+0000",
+        "stats": [
+          {
+            "label": "Likes",
+            "value": 36847
+          },
+          {
+            "label": "Comments",
+            "value": 420
+          }
+        ],
+        "image": "/social/top/instagram-18104416433431016.jpg"
+      },
+      {
+        "id": "18074179331503655",
+        "url": "https://www.instagram.com/reel/DgFp3ejv_53/",
+        "text": "🎬 Media services running on my Homelab",
+        "date": "2026-11-23T15:03:22+0000",
+        "stats": [
+          {
+            "label": "Likes",
+            "value": 18660
+          },
+          {
+            "label": "Comments",
+            "value": 453
+          }
+        ],
+        "image": "/social/top/instagram-18074179331503655.jpg"
+      }
+    ],
+    "threads": [
+      {
+        "id": "18361420192219567",
+        "url": "https://www.threads.com/@kshitiz.kamal/post/DgFqG_4DxSe",
+        "text": "🎬 Media services running on my Homelab",
+        "date": "2026-11-23T15:03:30+0000",
+        "stats": [
+          {
+            "label": "Views",
+            "value": 42148
+          },
+          {
+            "label": "Likes",
+            "value": 414
+          }
+        ],
+        "image": "/social/top/threads-18361420192219567.jpg"
+      },
+      {
+        "id": "18647435323005180",
+        "url": "https://www.threads.com/@kshitiz.kamal/post/DfziWcOD2EW",
+        "text": "What's powering my homelab",
+        "date": "2026-11-16T14:09:22+0000",
+        "stats": [
+          {
+            "label": "Views",
+            "value": 11698
+          },
+          {
+            "label": "Likes",
+            "value": 179
+          }
+        ],
+        "image": "/social/top/threads-18647435323005180.jpg"
+      },
+      {
+        "id": "18135913036811191",
+        "url": "https://www.threads.com/@kshitiz.kamal/post/DgVHzvwjozv",
+        "text": "Checkout the website https://learnhomelabbing.com Post in the comments your created homelabs",
+        "date": "2026-11-29T15:11:38+0000",
+        "stats": [
+          {
+            "label": "Views",
+            "value": 7454
+          },
+          {
+            "label": "Likes",
+            "value": 47
+          }
+        ],
+        "image": "/social/top/threads-18135913036811191.jpg"
+      }
+    ],
+    "github": [
+      {
+        "id": "Awesome-UI-Templates",
+        "url": "https://github.com/KKshitiz/Awesome-UI-Templates",
+        "text": "Design inspirations for app designers and developers",
+        "stats": [
+          {
+            "label": "Stars",
+            "value": 244
+          },
+          {
+            "label": "Forks",
+            "value": 57
+          }
+        ],
+        "note": "Awesome-UI-Templates"
+      },
+      {
+        "id": "J.A.R.V.I.S",
+        "url": "https://github.com/KKshitiz/J.A.R.V.I.S",
+        "text": "Iron man inspired Personal virtual assistant",
+        "stats": [
+          {
+            "label": "Stars",
+            "value": 128
+          },
+          {
+            "label": "Forks",
+            "value": 99
+          }
+        ],
+        "note": "J.A.R.V.I.S · Python"
+      },
+      {
+        "id": "flutter-DDD-template",
+        "url": "https://github.com/KKshitiz/flutter-DDD-template",
+        "text": "My DDD(Domain Driven Design) template for quickly bootstrapping Flutter apps inspired by Resocoder",
+        "stats": [
+          {
+            "label": "Stars",
+            "value": 23
+          },
+          {
+            "label": "Forks",
+            "value": 5
+          }
+        ],
+        "note": "flutter-DDD-template · Dart"
+      }
+    ],
+    "youtube": [
+      {
+        "id": "dPvl5SavcHw",
+        "url": "https://www.youtube.com/watch?v=dPvl5SavcHw",
+        "text": "Full cost breakdown of my Homelab",
+        "date": "2026-09-21T05:28:33Z",
+        "stats": [
+          {
+            "label": "Views",
+            "value": 27365
+          },
+          {
+            "label": "Likes",
+            "value": 332
+          }
+        ],
+        "image": "/social/top/youtube-dPvl5SavcHw.jpg"
+      },
+      {
+        "id": "YB4ADxTfGBU",
+        "url": "https://www.youtube.com/watch?v=YB4ADxTfGBU",
+        "text": "Top 5 services on my Homelab",
+        "date": "2026-09-21T05:42:16Z",
+        "stats": [
+          {
+            "label": "Views",
+            "value": 21885
+          },
+          {
+            "label": "Likes",
+            "value": 201
+          }
+        ],
+        "image": "/social/top/youtube-YB4ADxTfGBU.jpg"
+      },
+      {
+        "id": "DzI4heXbcUQ",
+        "url": "https://www.youtube.com/watch?v=DzI4heXbcUQ",
+        "text": "Full homelab build 🔥",
+        "date": "2026-09-25T09:46:48Z",
+        "stats": [
+          {
+            "label": "Views",
+            "value": 6534
+          },
+          {
+            "label": "Likes",
+            "value": 96
+          }
+        ],
+        "image": "/social/top/youtube-DzI4heXbcUQ.jpg"
+      }
+    ]
   },
   "last30Days": {
-    "posts": 23,
-    "likes": 71057,
-    "comments": 1105,
-    "metricsUpdatedAt": "2026-12-21T04:02:04.094Z"
+    "posts": 18,
+    "views": 2943903,
+    "likes": 73392,
+    "comments": 1129,
+    "metricsUpdatedAt": "2026-12-22T04:42:00.257Z"
   }
 }

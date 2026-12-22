@@ -188,13 +188,13 @@ export function BodyPanel({
   if (weight && height) rows.push({ label: "BMI", value: bmi(weight, height).toFixed(1), info: "bmi", ...trend((s) => +bmi(s.weightKg, height).toFixed(1), (v) => `BMI ${v}`) });
   if (latest) {
     const d = (a?: number, b?: number, digits = 1) =>
-      scans.length > 1 && a != null && b != null ? `${formatDelta(a - b, digits)} since ${formatDay(first.date, true)}` : undefined;
+      scans.length > 1 && a != null && b != null ? `${formatDelta(a - b, digits)} since\u00a0${formatDay(first.date).replace(" ", "\u00a0")}` : undefined;
     if (latest.bodyFatPct != null) rows.push({ label: "Body fat", value: `${latest.bodyFatPct}%`, delta: d(latest.bodyFatPct, first.bodyFatPct), info: "bodyFat", ...trend((s) => s.bodyFatPct, (v) => `${v}% body fat`) });
     if (latest.skeletalMuscleKg != null) rows.push({ label: "Skeletal muscle", value: `${latest.skeletalMuscleKg} kg`, delta: d(latest.skeletalMuscleKg, first.skeletalMuscleKg), info: "skeletalMuscle", ...trend((s) => s.skeletalMuscleKg, (v) => `${v} kg muscle`) });
     if (latest.leanMassKg != null && height) rows.push({ label: "FFMI", value: ffmi(latest.leanMassKg, height).toFixed(1), info: "ffmi", ...trend((s) => (s.leanMassKg == null ? null : +ffmi(s.leanMassKg, height).toFixed(1)), (v) => `FFMI ${v}`) });
     if (latest.visceralFatLevel != null) rows.push({ label: "Visceral fat level", value: String(latest.visceralFatLevel), delta: d(latest.visceralFatLevel, first.visceralFatLevel, 0), info: "visceralFat", ...trend((s) => s.visceralFatLevel, (v) => `Level ${v}`) });
     if (latest.bmrKcal != null) rows.push({ label: "BMR", value: `${latest.bmrKcal} kcal`, info: "bmr", ...trend((s) => s.bmrKcal, (v) => `${v} kcal`) });
-    if (latest.score != null) rows.push({ label: `${latest.device} score`, value: String(latest.score), delta: d(latest.score, first.score, 0), info: "scanScore", ...trend((s) => s.score, (v) => `Score ${v}`) });
+    if (latest.score != null) rows.push({ label: `${latest.device.split(" ")[0]} score`, value: String(latest.score), delta: d(latest.score, first.score, 0), info: "scanScore", ...trend((s) => s.score, (v) => `Score ${v}`) });
   }
   if (rows.length === 0) return <p className="text-sm text-subtle">No body data yet.</p>;
 
@@ -208,16 +208,16 @@ export function BodyPanel({
       )}
       <dl className="grid gap-x-8 sm:grid-cols-2">
         {rows.map((row) => (
-          <div key={row.label} className="flex items-center justify-between gap-4 border-t border-border py-3 text-sm">
-            <dt className="flex items-center text-muted">
+          <div key={row.label} className="flex min-w-0 items-center justify-between gap-3 border-t border-border py-3 text-sm">
+            <dt className="flex min-w-0 items-center whitespace-nowrap text-muted">
               {row.label}
               {row.info && <InfoTip title={row.label} text={metricInfo(row.info, person)} />}
             </dt>
             {row.series && row.format && (
-              <Sparkline points={row.series} format={row.format} className="ml-auto h-6 w-20" />
+              <Sparkline points={row.series} format={row.format} className="ml-auto h-6 w-14 shrink-0 sm:w-20" />
             )}
-            <dd className="text-right">
-              <span className="font-semibold tabular-nums">{row.value}</span>
+            <dd className="min-w-0 text-right">
+              <span className="whitespace-nowrap font-semibold tabular-nums">{row.value}</span>
               {row.delta && <div className="text-xs text-subtle">{row.delta}</div>}
             </dd>
           </div>

@@ -1,0 +1,57 @@
+# Copies the daily health data (days, workouts, meta JSON) from the private
+# KKshitiz/health-data repo into content/health/data once a day, and commits
+# it when something changed. The homelab health-sync worker pushes there at
+# 2 am; the commit to main triggers the normal Vercel deploy of /health.
+#
+# Needs one repo secret, HEALTH_DATA_DEPLOY_KEY: the private half of a
+# read-only deploy key on KKshitiz/health-data.
+name: Update health data
+
+on:
+  schedule:
+    - cron: "30 1 * * *" # 07:00 IST daily
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: health-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch health-data
+        uses: actions/checkout@v4
+        with:
+          repository: KKshitiz/health-data
+          ssh-key: ${{ secrets.HEALTH_DATA_DEPLOY_KEY }}
+          path: .health-data
+          persist-credentials: false
+
+      - name: Copy the data files
+        run: |
+          mkdir -p content/health/data
+          for f in days.json workouts.json meta.json; do
+            # Refuse anything that isn't valid JSON rather than breaking the page.
+            jq empty ".health-data/$f"
+            cp ".health-data/$f" "content/health/data/$f"
+          done
+          rm -rf .health-data
+
+      - name: Commit if changed
+        run: |
+          git add content/health/data
+          if git diff --cached --quiet; then
+            echo "No change in health data."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update health data ($(date -u +%Y-%m-%d))"
+          git push

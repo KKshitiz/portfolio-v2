@@ -101,6 +101,8 @@ export const profileSchema = z.object({
   sources: z.array(z.string()).default([]),
 });
 
+const segmentSchema = z.object({ leanKg: z.number(), fatKg: z.number() });
+
 export const bodyScanSchema = z.object({
   date: z.string(),
   device: z.string().default("InBody"),
@@ -112,6 +114,20 @@ export const bodyScanSchema = z.object({
   visceralFatLevel: z.number().optional(),
   bmrKcal: z.number().optional(),
   score: z.number().optional(),
+  waistHipRatio: z.number().optional(),
+  bodyWaterL: z.number().optional(),
+  proteinKg: z.number().optional(),
+  mineralKg: z.number().optional(),
+  /** Segmental analysis: lean and fat mass per body part. */
+  segments: z
+    .object({
+      rightArm: segmentSchema,
+      leftArm: segmentSchema,
+      trunk: segmentSchema,
+      rightLeg: segmentSchema,
+      leftLeg: segmentSchema,
+    })
+    .optional(),
 });
 
 export const labResultSchema = z.object({
@@ -135,7 +151,35 @@ export const labReportSchema = z.object({
   results: z.array(labResultSchema),
 });
 
+/** A finished race or event, e.g. Devils Circuit, a Yoddha race, a marathon. */
+export const eventSchema = z.object({
+  name: z.string(),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  kind: z.enum(["ocr", "run", "half-marathon", "marathon", "ultra", "triathlon", "cycling", "other"]).default("other"),
+  location: z.string().optional(),
+  distanceKm: z.number().positive().optional(),
+  /** Finish time as H:MM:SS or MM:SS; leave out if there's no official time. */
+  finishTime: z
+    .string()
+    .regex(/^(\d{1,2}:)?\d{1,2}:\d{2}$/)
+    .optional(),
+  /** For obstacle races: how many obstacles were cleared out of the total. */
+  obstacles: z.object({ done: z.number().int(), total: z.number().int() }).optional(),
+  category: z.string().optional(),
+  /** Free text, e.g. "12 / 340" or "3rd in age group". */
+  rank: z.string().optional(),
+  url: z.string().url().optional(),
+  notes: z.string().optional(),
+  splits: z.array(z.object({ label: z.string(), time: z.string() })).optional(),
+  /** Paths under public/, e.g. /health/events/2026-11-devils-circuit/1.jpg. Three to five works best. */
+  photos: z
+    .array(z.object({ src: z.string(), alt: z.string().optional(), caption: z.string().optional() }))
+    .max(8)
+    .default([]),
+});
+
 export type Profile = z.infer<typeof profileSchema>;
+export type RaceEvent = z.infer<typeof eventSchema>;
 export type BodyScan = z.infer<typeof bodyScanSchema>;
 export type LabResult = z.infer<typeof labResultSchema>;
 export type LabReport = z.infer<typeof labReportSchema>;

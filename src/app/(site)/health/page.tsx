@@ -2,14 +2,17 @@ import type { Metadata } from "next";
 import { buildMetadata, ogImagePath } from "@/lib/seo";
 import { ActivityFeed, InfoTip, LiftList, MetricHeader, SportList } from "@/components/health/blocks";
 import { BloodPanel, BodyPanel } from "@/components/health/biomarkers";
+import { BodyMap } from "@/components/health/body-map";
+import { EventHighlights } from "@/components/health/events";
 import { BAND_COLOR, BAND_LABEL, BandLegend, ReadinessBars, TrainingHeatmap } from "@/components/health/calendar-grids";
 import { DailyColumns } from "@/components/health/daily-columns";
 import { EmptyChart, LineChart } from "@/components/health/line-chart";
 import { BedtimeChart, SleepColumns, StageBar } from "@/components/health/sleep-charts";
 import { HealthTooltip } from "@/components/health/tooltip";
 import { PageHeader, rise } from "@/components/page-header";
-import { getBodyScans, getHealthData, getLabReports, getProfile } from "@/lib/health/data";
+import { getBodyScans, getEvents, getHealthData, getLabReports, getProfile } from "@/lib/health/data";
 import { ageAt, metricInfo, type Person } from "@/lib/health/norms";
+import { hotspots, scanFrames } from "@/lib/health/body-map";
 import { formatClock, formatDay, formatDelta, formatDuration, formatLongDay, formatNumber, formatSyncTime } from "@/lib/health/format";
 import {
   addDays,
@@ -39,8 +42,8 @@ export const metadata: Metadata = buildMetadata({
   noindex: true,
 });
 
-// Matches the revalidate window on the data fetches in src/lib/health/data.ts.
-export const revalidate = 3600;
+// Fully static: the daily data, body scans, labs and events all live in the
+// repo, and the morning data commit (and any content edit) triggers a deploy.
 
 export default async function HealthPage() {
   const [data, profile, scans, labs] = await Promise.all([
@@ -49,10 +52,27 @@ export default async function HealthPage() {
     Promise.resolve(getBodyScans()),
     Promise.resolve(getLabReports()),
   ]);
+  const events = getEvents();
+  const kmRaced = events.reduce((sum, e) => sum + (e.distanceKm ?? 0), 0);
   const person = personOf(profile, data?.days.at(-1)?.date);
+
+  const frames = scanFrames(scans);
+  const days = data?.days ?? [];
+  const recentRhr = days.length ? mean(lastNDays(days, 60, days.at(-1)!.date).map((d) => d.rhr)) : null;
+
+  const highlights = events.length > 0 && <EventHighlights events={events} kmRaced={kmRaced} />;
 
   const biomarkers = (
     <>
+      {frames.length > 0 && (
+        <Tile title="Body map" note="Tap to explore" className="md:col-span-6">
+          <BodyMap
+            frames={frames}
+            spots={hotspots({ days, labs, latestScan: scans.at(-1) })}
+            rhr={recentRhr}
+          />
+        </Tile>
+      )}
       {(scans.length > 0 || profile) && (
         <Tile title="Body" note={scans.length ? `${scans.length} scans` : undefined} className="md:col-span-6">
           <BodyPanel
@@ -72,12 +92,13 @@ export default async function HealthPage() {
       <HealthTooltip />
 
       {data ? (
-        <Daily data={data} profile={profile} scans={scans} person={person}>
+        <Daily data={data} profile={profile} scans={scans} person={person} highlights={highlights}>
           {biomarkers}
         </Daily>
       ) : (
         <>
           <NoData />
+          {highlights}
           <Grid>{biomarkers}</Grid>
         </>
       )}
@@ -86,7 +107,7 @@ export default async function HealthPage() {
         {data && <p>Last synced {formatSyncTime(data.meta.generatedAt)}.</p>}
         <p>
           Sleep, recovery, steps and runs come from{" "}
-          {profile?.sources.length ? profile.sources.join(", ") : "my watch and apps"}, pulled every few hours by a
+          {profile?.sources.length ? profile.sources.join(", ") : "my watch and apps"}, pulled once a day by a
           small job on my home server. Body scans and blood tests are added by hand. Not medical advice.
           {profile?.stravaUrl && (
             <>
@@ -109,12 +130,14 @@ function Daily({
   profile,
   scans,
   person,
+  highlights,
   children,
 }: {
   data: NonNullable<Awaited<ReturnType<typeof getHealthData>>>;
   profile: ReturnType<typeof getProfile>;
   scans: ReturnType<typeof getBodyScans>;
   person: Person;
+  highlights: React.ReactNode;
   children: React.ReactNode;
 }) {
   const { days, workouts } = data;
@@ -133,7 +156,10 @@ function Daily({
   const readiness = latest(days, "readiness");
   const hrv = latest(days, "hrv");
   const rhr = latest(days, "rhr");
-  const weightPoints = weightSeries(days, scans, 365, end);
+  // A body scan can be newer than the last sync; run the weight series up to it.
+  const lastScanDate = scans.at(-1)?.date;
+  const weightEnd = lastScanDate && lastScanDate > end ? lastScanDate : end;
+  const weightPoints = weightSeries(days, scans, 365, weightEnd);
   const weightReadings = weightPoints.filter((p): p is { date: string; value: number } => p.value !== null);
   const weight = weightReadings.at(-1) ?? null;
   const lastScan = scans.at(-1);
@@ -166,6 +192,8 @@ function Daily({
         title="Sleep, recovery and training"
         intro={profile?.routine}
       />
+
+      {highlights}
 
       <Grid>
         {/* --- Today, at a glance -------------------------------------------- */}
@@ -251,7 +279,7 @@ function Daily({
         </div>
 
         <div className="tile rise md:col-span-2" style={rise(7)}>
-          <Kicker label="Body" info={info("weight")} right={lastScan ? formatDay(lastScan.date) : undefined} />
+          <Kicker label="Body" info={info("weight")} right={weight ? formatDay(weight.date) : undefined} />
           <p className="mt-6 font-serif text-5xl leading-none tracking-tight">
             {weight ? weight.value.toFixed(1) : "–"}
             <span className="ml-1 text-2xl text-muted">kg</span>
@@ -398,12 +426,12 @@ function Daily({
           <TrainingHeatmap weeks={heatmap(year, end)} />
         </Tile>
 
-        <Tile className="md:col-span-3">
+        <Tile className="md:col-span-2">
           <h3 className="mb-2 font-serif text-xl tracking-tight">By sport</h3>
           <SportList rows={bySport(year)} />
         </Tile>
 
-        <Tile className="md:col-span-3">
+        <Tile className="md:col-span-4">
           {lifts.length > 0 ? (
             <>
               <MetricHeader title="Strength" value="Estimated 1RM" note="best set this year" info={info("strength")} />

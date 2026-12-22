@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "stats": "node --env-file-if-exists=.env.local scripts/update-social-stats.mts"
+    "stats": "node --env-file-if-exists=.env.local scripts/update-social-stats.mts",
+    "refresh-tokens": "node --env-file-if-exists=.env.local scripts/refresh-meta-tokens.mts"
   },
   "dependencies": {
     "@keystatic/core": "^0.6.7",
