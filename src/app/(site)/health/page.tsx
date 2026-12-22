@@ -42,8 +42,8 @@ export const metadata: Metadata = buildMetadata({
   noindex: true,
 });
 
-// Matches the revalidate window on the data fetches in src/lib/health/data.ts.
-export const revalidate = 3600;
+// Fully static: the daily data, body scans, labs and events all live in the
+// repo, and the morning data commit (and any content edit) triggers a deploy.
 
 export default async function HealthPage() {
   const [data, profile, scans, labs] = await Promise.all([
@@ -160,7 +160,10 @@ function Daily({
   const readiness = latest(days, "readiness");
   const hrv = latest(days, "hrv");
   const rhr = latest(days, "rhr");
-  const weightPoints = weightSeries(days, scans, 365, end);
+  // A body scan can be newer than the last sync; run the weight series up to it.
+  const lastScanDate = scans.at(-1)?.date;
+  const weightEnd = lastScanDate && lastScanDate > end ? lastScanDate : end;
+  const weightPoints = weightSeries(days, scans, 365, weightEnd);
   const weightReadings = weightPoints.filter((p): p is { date: string; value: number } => p.value !== null);
   const weight = weightReadings.at(-1) ?? null;
   const lastScan = scans.at(-1);
@@ -280,7 +283,7 @@ function Daily({
         </div>
 
         <div className="tile rise md:col-span-2" style={rise(7)}>
-          <Kicker label="Body" info={info("weight")} right={lastScan ? formatDay(lastScan.date) : undefined} />
+          <Kicker label="Body" info={info("weight")} right={weight ? formatDay(weight.date) : undefined} />
           <p className="mt-6 font-serif text-5xl leading-none tracking-tight">
             {weight ? weight.value.toFixed(1) : "–"}
             <span className="ml-1 text-2xl text-muted">kg</span>
@@ -427,12 +430,12 @@ function Daily({
           <TrainingHeatmap weeks={heatmap(year, end)} />
         </Tile>
 
-        <Tile className="md:col-span-3">
+        <Tile className="md:col-span-2">
           <h3 className="mb-2 font-serif text-xl tracking-tight">By sport</h3>
           <SportList rows={bySport(year)} />
         </Tile>
 
-        <Tile className="md:col-span-3">
+        <Tile className="md:col-span-4">
           {lifts.length > 0 ? (
             <>
               <MetricHeader title="Strength" value="Estimated 1RM" note="best set this year" info={info("strength")} />

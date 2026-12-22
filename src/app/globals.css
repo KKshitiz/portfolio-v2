@@ -388,7 +388,7 @@ article .micro-note .prose p {
   --status-good: #0aac23;
   --status-warning: #fbb315;
   --status-critical: #dc3c3d;
-  --heat-0: #1d1b18;
+  --heat-0: #2a2723; /* empty cells and bar tracks: visible on the tile background */
   --heat-1: #0e3d7e;
   --heat-2: #1b64be;
   --heat-3: #338ced;
@@ -525,7 +525,7 @@ article .micro-note .prose p {
 .body-map[data-scanned] .ink-script { opacity: 0.55; }
 .body-map[data-scanned] .ink-ticks { opacity: 1; }
 .body-map[data-scanned] .ink-navel { opacity: 1; }
-.body-map[data-scanned] .spot-note { opacity: 0.75; }
+.body-map[data-scanned] .spot-note { opacity: 0.9; }
 @keyframes ink-draw { to { stroke-dashoffset: 0; } }
 
 /* Watercolour washes over the ink: the interactive parts. */
@@ -548,7 +548,7 @@ article .micro-note .prose p {
 .body-spot { cursor: pointer; outline: none; }
 .body-spot .spot-note {
   fill: var(--sanguine);
-  font: italic 10px/1 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font: italic 11.5px/1 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   pointer-events: none;
   paint-order: stroke;
   stroke: #eadcbc;

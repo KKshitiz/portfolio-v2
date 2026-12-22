@@ -156,6 +156,9 @@ const BACK_BARE = [
 const SEGMENT_TOP: Record<SegmentKey, number> = { trunk: 84, rightArm: 103, leftArm: 103, rightLeg: 218, leftLeg: 218 };
 const SWEEP_MS = 1800;
 
+/** Labels written to the left of their dot, so neighbours don't collide. */
+const NOTE_LEFT = new Set(["liver", "blood"]);
+
 /** Leonardo's own labels, in Italian, beside each hotspot. */
 const SPOT_NOTE: Record<string, string> = {
   brain: "cervello",
@@ -527,7 +530,12 @@ export function BodyMap({ frames, spots, rhr }: { frames: ScanFrame[]; spots: Ho
                   </>
                 )}
                 {SPOT_NOTE[spot.id] && (
-                  <text x="9" y="3" className="spot-note">
+                  <text
+                    x={NOTE_LEFT.has(spot.id) ? -9 : 9}
+                    y="3.5"
+                    textAnchor={NOTE_LEFT.has(spot.id) ? "end" : "start"}
+                    className="spot-note"
+                  >
                     {SPOT_NOTE[spot.id]}
                   </text>
                 )}
@@ -765,14 +773,14 @@ function Detail({
           {frame.bodyFatPct != null && <Big label="Body fat" value={`${frame.bodyFatPct.toFixed(1)}%`} />}
           {frame.skeletalMuscleKg != null && <Big label="Muscle" value={`${frame.skeletalMuscleKg.toFixed(1)} kg`} />}
         </div>
-        <ul className="mt-6 grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
+        <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:gap-x-6">
           {(Object.keys(frame.segments) as SegmentKey[]).map((k) => (
             <li key={k} className="flex items-center justify-between gap-3">
-              <span className="flex items-center gap-2 text-muted">
-                <span className="size-2 rounded-full transition-colors" style={{ background: colorOf(k) }} />
+              <span className="flex items-center gap-2 whitespace-nowrap text-muted">
+                <span className="size-2 shrink-0 rounded-full transition-colors" style={{ background: colorOf(k) }} />
                 {SEGMENT_LABEL[k]}
               </span>
-              <span className="tabular-nums">
+              <span className="whitespace-nowrap tabular-nums">
                 {mode === "lean" ? kg(frame.segments[k].leanKg) : `${fatPct(frame.segments[k]).toFixed(0)}%`}
               </span>
             </li>
@@ -820,7 +828,7 @@ function Big({
   return (
     <div className="rounded-xl border border-border px-3.5 py-3">
       <p className="text-[11px] text-subtle">{label}</p>
-      <p className="mt-1 text-xl tabular-nums">{value}</p>
+      <p className="mt-1 whitespace-nowrap text-lg tabular-nums sm:text-xl">{value}</p>
       {delta != null && Math.abs(delta) >= 0.005 && (
         <p className="mt-0.5 text-[11px] tabular-nums" style={{ color: better ? "var(--status-good)" : "var(--muted)" }}>
           {delta > 0 ? "+" : "−"}

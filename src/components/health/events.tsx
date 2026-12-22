@@ -166,8 +166,12 @@ function HighlightCard({ event, order, onOpen }: { event: RaceEvent; order: numb
                 src={photo.src}
                 alt={photo.alt ?? `${event.name}, photo ${i + 1}`}
                 fill
-                sizes="(min-width: 640px) 220px, 190px"
+                sizes="(min-width: 640px) 320px, 230px"
                 unoptimized={isSvg(photo.src)}
+                // The strip sits in the hero and scrolls sideways, where lazy loading
+                // can leave photos unloaded; there are only a handful, so load them all.
+                loading="eager"
+                fetchPriority={order === 0 && i === 0 ? "high" : undefined}
                 className="object-cover"
               />
             </button>

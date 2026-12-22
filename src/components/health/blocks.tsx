@@ -104,7 +104,10 @@ export function ActivityFeed({ workouts }: { workouts: Workout[] }) {
   return (
     <ul>
       {[...workouts].reverse().map((w) => (
-        <li key={w.id} className="flex items-baseline justify-between gap-4 border-t border-border py-3 text-sm first:border-t-0">
+        <li
+          key={w.id}
+          className="flex flex-col gap-1 border-t border-border py-3 text-sm first:border-t-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
+        >
           <div className="min-w-0">
             <div className="truncate">
               {w.title ? `${w.title} · ` : ""}
@@ -112,7 +115,8 @@ export function ActivityFeed({ workouts }: { workouts: Workout[] }) {
             </div>
             <div className="text-xs text-subtle">{formatDay(workoutDate(w))}</div>
           </div>
-          <div className="shrink-0 text-right text-xs tabular-nums text-muted">
+          {/* Stats go on their own line on phones, so the workout name keeps the row. */}
+          <div className="text-xs tabular-nums text-muted sm:shrink-0 sm:text-right">
             {[
               formatDuration(w.durationMin),
               w.distanceKm ? `${w.distanceKm.toFixed(1)} km` : null,
@@ -176,29 +180,32 @@ export function Sparkline({
   );
 }
 
+/** "Seated Cable Row - V Grip (Cable)" → "Seated Cable Row - V Grip": Hevy's equipment tag adds little. */
+const shortLiftName = (name: string) => name.replace(/\s*\([^)]*\)\s*$/, "").trim() || name;
+
 export function LiftList({ lifts }: { lifts: LiftProgress[] }) {
   return (
-    <ul className="grid gap-x-8 sm:grid-cols-2">
+    <ul className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
       {lifts.map((lift) => {
         return (
           <li
             key={lift.name}
-            className="flex items-center justify-between gap-4 border-t border-border py-3 text-sm"
-            data-tip={`${lift.best.e1rmKg} kg estimated 1RM\nBest set ${lift.best.topSet} kg, ${formatDay(lift.best.date, true)}`}
+            className="flex min-w-0 items-center justify-between gap-3 border-t border-border py-3 text-sm"
+            data-tip={`${lift.name}\n${lift.best.e1rmKg} kg estimated 1RM\nBest set ${lift.best.topSet} kg, ${formatDay(lift.best.date, true)}`}
           >
-            <div>
-              <div>{lift.name}</div>
-              <div className="text-xs text-subtle">
-                {formatDelta(lift.best.e1rmKg - lift.first.e1rmKg)} kg since {formatDay(lift.first.date, true)}
+            <div className="min-w-0">
+              <div className="truncate">{shortLiftName(lift.name)}</div>
+              <div className="truncate text-xs text-subtle">
+                {formatDelta(lift.best.e1rmKg - lift.first.e1rmKg)} kg since {formatDay(lift.first.date)}
               </div>
             </div>
             <Sparkline
               points={lift.monthly.map((m) => ({ date: `${m.month}-01`, value: m.e1rmKg }))}
               format={(v) => `${v} kg estimated 1RM`}
               dateLabel={(date) => `Best set in ${formatMonth(date.slice(0, 7))}`}
-              className="ml-auto h-5 w-16"
+              className="ml-auto h-5 w-14 shrink-0"
             />
-            <div className="w-16 text-right">
+            <div className="w-14 shrink-0 text-right">
               <span className="font-semibold tabular-nums">{lift.best.e1rmKg}</span>
               <span className="ml-0.5 text-xs text-muted">kg</span>
             </div>
