@@ -2,14 +2,17 @@ import type { Metadata } from "next";
 import { buildMetadata, ogImagePath } from "@/lib/seo";
 import { ActivityFeed, InfoTip, LiftList, MetricHeader, SportList } from "@/components/health/blocks";
 import { BloodPanel, BodyPanel } from "@/components/health/biomarkers";
+import { BodyMap } from "@/components/health/body-map";
+import { EventHighlights } from "@/components/health/events";
 import { BAND_COLOR, BAND_LABEL, BandLegend, ReadinessBars, TrainingHeatmap } from "@/components/health/calendar-grids";
 import { DailyColumns } from "@/components/health/daily-columns";
 import { EmptyChart, LineChart } from "@/components/health/line-chart";
 import { BedtimeChart, SleepColumns, StageBar } from "@/components/health/sleep-charts";
 import { HealthTooltip } from "@/components/health/tooltip";
 import { PageHeader, rise } from "@/components/page-header";
-import { getBodyScans, getHealthData, getLabReports, getProfile } from "@/lib/health/data";
+import { getBodyScans, getEvents, getHealthData, getLabReports, getProfile } from "@/lib/health/data";
 import { ageAt, metricInfo, type Person } from "@/lib/health/norms";
+import { hotspots, scanFrames } from "@/lib/health/body-map";
 import { formatClock, formatDay, formatDelta, formatDuration, formatLongDay, formatNumber, formatSyncTime } from "@/lib/health/format";
 import {
   addDays,
@@ -49,10 +52,27 @@ export default async function HealthPage() {
     Promise.resolve(getBodyScans()),
     Promise.resolve(getLabReports()),
   ]);
+  const events = getEvents();
+  const kmRaced = events.reduce((sum, e) => sum + (e.distanceKm ?? 0), 0);
   const person = personOf(profile, data?.days.at(-1)?.date);
+
+  const frames = scanFrames(scans);
+  const days = data?.days ?? [];
+  const recentRhr = days.length ? mean(lastNDays(days, 60, days.at(-1)!.date).map((d) => d.rhr)) : null;
+
+  const highlights = events.length > 0 && <EventHighlights events={events} kmRaced={kmRaced} />;
 
   const biomarkers = (
     <>
+      {frames.length > 0 && (
+        <Tile title="Body map" note="Tap to explore" className="md:col-span-6">
+          <BodyMap
+            frames={frames}
+            spots={hotspots({ days, labs, latestScan: scans.at(-1) })}
+            rhr={recentRhr}
+          />
+        </Tile>
+      )}
       {(scans.length > 0 || profile) && (
         <Tile title="Body" note={scans.length ? `${scans.length} scans` : undefined} className="md:col-span-6">
           <BodyPanel
@@ -76,12 +96,13 @@ export default async function HealthPage() {
       <HealthTooltip />
 
       {data ? (
-        <Daily data={data} profile={profile} scans={scans} person={person}>
+        <Daily data={data} profile={profile} scans={scans} person={person} highlights={highlights}>
           {biomarkers}
         </Daily>
       ) : (
         <>
           <NoData />
+          {highlights}
           <Grid>{biomarkers}</Grid>
         </>
       )}
@@ -113,12 +134,14 @@ function Daily({
   profile,
   scans,
   person,
+  highlights,
   children,
 }: {
   data: NonNullable<Awaited<ReturnType<typeof getHealthData>>>;
   profile: ReturnType<typeof getProfile>;
   scans: ReturnType<typeof getBodyScans>;
   person: Person;
+  highlights: React.ReactNode;
   children: React.ReactNode;
 }) {
   const { days, workouts } = data;
@@ -170,6 +193,8 @@ function Daily({
         title="Sleep, recovery and training"
         intro={profile?.routine}
       />
+
+      {highlights}
 
       <Grid>
         {/* --- Today, at a glance -------------------------------------------- */}

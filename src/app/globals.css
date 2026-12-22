@@ -481,3 +481,282 @@ article .micro-note .prose p {
 .health-details > summary::-webkit-details-marker {
   display: none;
 }
+
+/* --- Health body map -------------------------------------------------------- */
+/* An ink drawing on parchment, after Leonardo's Vitruvian Man. */
+
+.parchment {
+  --ink: #3b2a1a;
+  --sanguine: #a4442b;
+  border-radius: 14px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 50% 40%, #efe4c9 0%, #e4d3ae 60%, #cdb486 100%);
+  box-shadow: inset 0 0 40px rgb(110 75 30 / 0.35), 0 1px 0 rgb(255 255 255 / 0.04);
+}
+
+.body-map .ink { stroke: var(--ink); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+.body-map .ink .ink-faint { stroke-width: 0.7; opacity: 0.55; }
+.body-map .ink .ink-hatch { stroke-width: 0.6; opacity: 0.45; }
+.body-map .ink-navel { fill: var(--ink); stroke: none; }
+.body-map .ink-construct { stroke: var(--ink); stroke-width: 0.7; opacity: 0.5; }
+.body-map .ink-rule { stroke-width: 0.5; stroke-dasharray: 1; opacity: 0.6; }
+.body-map .ink-numeral, .body-map .ink-caption {
+  fill: var(--ink);
+  stroke: none;
+  font: italic 9px/1 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+.body-map .ink-caption { font-size: 12px; opacity: 0.7; }
+.body-map .ink-script {
+  fill: var(--ink);
+  stroke: none;
+  opacity: 0.55;
+  font: italic 11px/1 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  letter-spacing: 0.02em;
+}
+
+/* The drawing inks itself in when the tile scrolls into view. */
+.body-map .ink-line { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.body-map[data-scanned] .ink-line { animation: ink-draw 1.5s cubic-bezier(0.5, 0, 0.3, 1) forwards; }
+.body-map[data-scanned] .ink-construct .ink-line { animation-duration: 2.2s; }
+.body-map[data-scanned] .ink-faint,
+.body-map[data-scanned] .ink-hatch { animation-delay: 0.9s; }
+.body-map .ink-script, .body-map .ink-ticks, .body-map .ink-navel, .body-map .spot-note { opacity: 0; transition: opacity 1s 1.4s; }
+.body-map[data-scanned] .ink-script { opacity: 0.55; }
+.body-map[data-scanned] .ink-ticks { opacity: 1; }
+.body-map[data-scanned] .ink-navel { opacity: 1; }
+.body-map[data-scanned] .spot-note { opacity: 0.75; }
+@keyframes ink-draw { to { stroke-dashoffset: 0; } }
+
+/* Watercolour washes over the ink: the interactive parts. */
+.body-map .body-part {
+  cursor: pointer;
+  outline: none;
+  mix-blend-mode: multiply;
+  transition: fill 0.6s ease, fill-opacity 0.5s ease, filter 0.3s ease;
+}
+.body-map .body-part[data-active] { filter: drop-shadow(0 0 5px rgb(164 68 43 / 0.55)); }
+.body-map .body-part:focus-visible { stroke: var(--sanguine); stroke-width: 1.5; }
+
+.body-sweep { animation: body-sweep linear forwards; }
+@keyframes body-sweep {
+  from { transform: translateY(-60px); }
+  to { transform: translateY(470px); opacity: 0; }
+}
+
+/* Hotspots in red chalk. */
+.body-spot { cursor: pointer; outline: none; }
+.body-spot .spot-note {
+  fill: var(--sanguine);
+  font: italic 10px/1 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: #eadcbc;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.body-spot .spot-dot { fill: var(--sanguine); transition: r 0.2s; }
+.body-spot .spot-ring {
+  fill: none;
+  stroke: var(--sanguine);
+  stroke-width: 0.9;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spot-ping 2.4s ease-out infinite;
+}
+.body-spot[data-active] .spot-dot,
+.body-spot:focus-visible .spot-dot { r: 3.6; }
+.body-spot[data-active] .spot-note { opacity: 1; font-weight: 600; }
+@keyframes spot-ping {
+  0% { transform: scale(1); opacity: 0.8; }
+  80%, 100% { transform: scale(3.4); opacity: 0; }
+}
+
+/* The heart beats at the resting heart rate: --beat is one beat's length. */
+.body-spot .heart-icon {
+  fill: var(--sanguine);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: heart-beat var(--beat, 1s) ease-in-out infinite;
+}
+.body-spot .heart-ring {
+  fill: none;
+  stroke: var(--sanguine);
+  stroke-width: 0.8;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: heart-ripple var(--beat, 1s) ease-out infinite;
+}
+.body-spot .heart-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: heart-glow var(--beat, 1s) ease-in-out infinite;
+}
+.body-spot[data-active] .heart-icon,
+.body-spot:focus-visible .heart-icon { fill: var(--ink); }
+@keyframes heart-beat {
+  0%, 40%, 100% { transform: scale(1); }
+  12% { transform: scale(1.28); }
+  24% { transform: scale(1.06); }
+  32% { transform: scale(1.18); }
+}
+@keyframes heart-ripple {
+  0% { transform: scale(1); opacity: 0.7; }
+  70%, 100% { transform: scale(3); opacity: 0; }
+}
+@keyframes heart-glow {
+  0%, 40%, 100% { opacity: 0.5; }
+  14% { opacity: 1; }
+}
+
+/* Muscle / fat toggle with a sliding thumb. */
+.body-toggle {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px;
+  font-size: 12px;
+}
+.body-toggle button {
+  position: relative;
+  z-index: 1;
+  padding: 4px 14px;
+  color: var(--muted);
+  transition: color 0.3s;
+}
+.body-toggle button[aria-checked="true"] { color: var(--background); }
+.body-toggle-thumb {
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: calc(50% - 3px);
+  border-radius: 999px;
+  background: #338ced;
+  transition: transform 0.35s cubic-bezier(0.65, 0, 0.35, 1), background 0.35s;
+}
+.body-toggle[data-mode="fat"] .body-toggle-thumb { transform: translateX(100%); background: #fbb315; }
+
+/* Timeline slider. */
+.body-range {
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--highlight) var(--fill, 100%), var(--border) var(--fill, 100%));
+  cursor: pointer;
+}
+.body-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--foreground);
+  border: 3px solid var(--highlight);
+  box-shadow: 0 0 0 4px rgb(242 130 90 / 0.15);
+}
+.body-range::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--foreground);
+  border: 3px solid var(--highlight);
+}
+
+/* The detail panel cross-fades in whenever the selection changes. */
+.body-detail { animation: body-detail 0.35s ease both; }
+@keyframes body-detail {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* --- Health races & events --------------------------------------------------- */
+.event-rail { scrollbar-width: none; }
+.event-rail::-webkit-scrollbar { display: none; }
+
+.text-highlight { color: var(--highlight); }
+
+/* Race-ticket cards with a torn perforation between photos and details, so
+   the races read as trophies rather than more stat tiles. */
+.event-ticket {
+  border-radius: 18px;
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgb(242 130 90 / 0.12), transparent 60%),
+    linear-gradient(180deg, #1c1611, #15120f);
+  border: 1px solid rgb(242 130 90 / 0.22);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+  transition: border-color 0.3s, transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.event-ticket:hover { border-color: rgb(242 130 90 / 0.45); transform: translateY(-3px); }
+.ticket-tear {
+  position: relative;
+  margin: 0 -20px;
+  border-top: 1.5px dashed rgb(242 130 90 / 0.3);
+}
+.ticket-tear::before,
+.ticket-tear::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--background);
+  border: 1px solid rgb(242 130 90 / 0.22);
+}
+.ticket-tear::before { left: -9px; clip-path: inset(0 0 0 50%); }
+.ticket-tear::after { right: -9px; clip-path: inset(0 50% 0 0); }
+
+/* Cards rise in one after another. */
+.event-card { animation: event-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(0.25s + var(--order) * 0.09s); }
+@keyframes event-rise { from { opacity: 0; transform: translateY(14px); } }
+
+/* Photos fanned in a staggered stack: spread left to right, alternating up and
+   down, tilted away from the middle. Hovering the card spreads the fan; hovering
+   a photo lifts it to the front. */
+.event-shot {
+  left: calc(var(--k) * (34% / max(var(--n) - 1, 1)));
+  z-index: calc(10 - var(--k));
+  border: 4px solid #241c16;
+  box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(242 130 90 / 0.18);
+  transform: translateY(calc(mod(var(--k), 2) * 34px)) rotate(calc((var(--k) - var(--mid)) * 4deg));
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s;
+  animation: event-deal 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(0.35s + var(--order, 0) * 0.09s + var(--k) * 0.07s);
+}
+.group\/card:hover .event-shot {
+  transform: translateY(calc(mod(var(--k), 2) * 40px - 4px)) rotate(calc((var(--k) - var(--mid)) * 6deg))
+    translateX(calc((var(--k) - var(--mid)) * 6px));
+}
+.event-card .event-shot:hover,
+.event-card .event-shot:focus-visible {
+  z-index: 20;
+  transform: translateY(calc(mod(var(--k), 2) * 34px - 10px)) rotate(0deg) scale(1.06);
+  box-shadow: 0 18px 36px -12px rgb(0 0 0 / 0.85), 0 0 0 1px var(--border-strong);
+}
+.event-shot.event-shot-solo { left: 17%; top: 14px; }
+
+@keyframes event-deal {
+  from { opacity: 0; translate: calc((var(--mid) - var(--k)) * 40px) 10px; }
+}
+.event-viewer { animation: event-fade 0.25s ease both; }
+.event-viewer-photo { animation: event-zoom 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes event-fade { from { opacity: 0; } }
+@keyframes event-zoom { from { opacity: 0; transform: scale(0.97); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .event-viewer, .event-viewer-photo, .event-card, .event-shot { animation: none; }
+  .event-shot { transition: none; }
+  .body-sweep, .body-detail,
+  .body-spot .spot-ring, .body-spot .heart-icon, .body-spot .heart-ring, .body-spot .heart-glow { animation: none; }
+  .body-map .body-part, .body-map .spot-note, .body-map .ink-script, .body-map .ink-ticks, .body-map .ink-navel { transition: none; }
+  .body-map .ink-line, .body-map[data-scanned] .ink-line { animation: none; stroke-dashoffset: 0; }
+}
+
+/* Skin: a faint shade with a firm ink contour, under the muscles. */
+.body-map .skin { fill: rgb(90 60 30 / 0.1); stroke: var(--ink); stroke-width: 1.1; stroke-linejoin: round; }
+.body-map[data-scanned] .skin { animation-duration: 1.4s; }
+
+/* Muscles: a thin ink outline that draws in, and a wash that brightens on hover. */
+.body-map .muscle { stroke: var(--ink); stroke-width: 0.5; stroke-opacity: 0.7; transition: fill-opacity 0.25s; }
+.body-map .body-part .muscle:hover { fill-opacity: 1.6; }
+.body-map[data-scanned] .muscle { animation-delay: 0.5s; }

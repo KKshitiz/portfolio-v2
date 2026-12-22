@@ -5,6 +5,7 @@ import { z } from "zod";
 import {
   bodyScanSchema,
   daySchema,
+  eventSchema,
   labReportSchema,
   metaSchema,
   profileSchema,
@@ -14,6 +15,7 @@ import {
   type HealthMeta,
   type LabReport,
   type Profile,
+  type RaceEvent,
   type Workout,
 } from "./schema";
 
@@ -161,6 +163,11 @@ export function getProfile(): Profile | null {
     console.warn(`[health] invalid ${file}:`, parsed.error.issues.slice(0, 3));
   }
   return null;
+}
+
+/** Finished races and events, newest first. */
+export function getEvents(): RaceEvent[] {
+  return readYamlCollection("events", eventSchema).sort((a, b) => b.date.localeCompare(a.date));
 }
 
 /** InBody scans, oldest first. */
