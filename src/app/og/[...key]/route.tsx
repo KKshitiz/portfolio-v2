@@ -28,11 +28,11 @@ export const dynamicParams = false;
 const SIZE = { width: 1200, height: 630 };
 
 const COLORS = {
-  background: "#11100e",
+  background: "#080808",
   foreground: "#efe8dc",
   muted: "#a69e90",
   subtle: "#7d766b",
-  border: "#2b2823",
+  border: "#242424",
   highlight: "#f2825a",
 };
 

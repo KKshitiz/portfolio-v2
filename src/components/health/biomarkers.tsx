@@ -47,43 +47,55 @@ function rangeText(low?: number | null, high?: number | null) {
   return "";
 }
 
+/** The lab's own reference range, or our default for the marker, and whether the value is outside it. */
+function rangeOf(result: LabResult) {
+  const ref = getMarker(result.marker)?.ref;
+  const low = result.refLow ?? ref?.low;
+  const high = result.refHigh ?? ref?.high;
+  return { low, high, flag: flagOf({ value: result.value, low, high }) };
+}
+
+/** One line per marker: name, range, value. On phones the range drops below. */
 function MarkerRow({ result, previous }: { result: LabResult; previous?: { value: number; date: string } }) {
   const def = getMarker(result.marker);
-  const low = result.refLow ?? def?.ref?.low;
-  const high = result.refHigh ?? def?.ref?.high;
-  const flag = flagOf({ value: result.value, low, high });
+  const { low, high, flag } = rangeOf(result);
   return (
-    <li className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 border-t border-border py-3 text-sm sm:grid-cols-[1fr_7rem_auto]">
+    <li className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5 border-t border-border py-2 text-sm sm:grid-cols-[1fr_5.5rem_8rem]">
       <div className="min-w-0">
         <div className="flex items-center">
           <span className="truncate">{def?.name ?? result.name ?? result.marker}</span>
           {def?.about && <InfoTip title={def.name} text={def.about} />}
         </div>
-        <div className="text-xs text-subtle">
-          {rangeText(low, high)} {result.unit}
-          {previous && ` · ${formatDelta(result.value - previous.value, result.value < 10 ? 1 : 0)} since ${formatDay(previous.date).split(" ")[0]} ${previous.date.slice(0, 4)}`}
+        {previous && (
+          <div className="text-[11px] leading-tight text-subtle">
+            {`${formatDelta(result.value - previous.value, result.value < 10 ? 1 : 0)} since ${formatDay(previous.date).split(" ")[0]} ${previous.date.slice(0, 4)}`}
+          </div>
+        )}
+      </div>
+      <div className="col-span-2 row-start-2 flex items-center gap-3 sm:col-span-1 sm:row-start-auto sm:block">
+        <RangeBar value={result.value} low={low} high={high} />
+        <div className="w-14 shrink-0 text-right text-[11px] leading-none tabular-nums text-subtle sm:mt-1.5 sm:w-auto sm:text-center">
+          {rangeText(low, high)}
         </div>
       </div>
-      <div className="col-span-2 row-start-2 sm:col-span-1 sm:row-start-auto">
-        <RangeBar value={result.value} low={low} high={high} />
-      </div>
-      <div className="col-start-2 row-start-1 text-right sm:col-start-auto sm:row-start-auto">
-        <span className="font-semibold tabular-nums">
+      <div className="col-start-2 row-start-1 whitespace-nowrap text-right sm:col-start-auto sm:row-start-auto">
+        <span className={`font-semibold tabular-nums ${flag ? "text-[#f08a8a]" : ""}`}>
           {result.qualifier && `${result.qualifier} `}
           {fmtValue(result.value)}
         </span>
-        <span className="ml-1 text-xs text-muted">{result.unit}</span>
+        <span className="ml-1 text-[11px] text-muted">{result.unit}</span>
         {flag && (
-          <span className="ml-2 inline-flex items-center gap-1 rounded bg-[var(--status-critical)]/15 px-1.5 py-0.5 text-[11px] text-[#f08a8a]">
-            <AlertTriangle size={11} aria-hidden="true" />
+          <div className="flex items-center justify-end gap-1 text-[11px] leading-tight text-[#f08a8a]">
+            <AlertTriangle size={10} aria-hidden="true" />
             {flag}
-          </span>
+          </div>
         )}
       </div>
     </li>
   );
 }
 
+/** The latest blood test: a heading, then one card per group of markers. */
 export function BloodPanel({ reports }: { reports: LabReport[] }) {
   const latest = reports[reports.length - 1];
   const prior = reports.length > 1 ? reports[reports.length - 2] : undefined;
@@ -96,30 +108,43 @@ export function BloodPanel({ reports }: { reports: LabReport[] }) {
     groups.set(group, [...(groups.get(group) ?? []), r]);
   }
   const order = [...MARKER_GROUPS, "Other" as const].filter((g) => groups.has(g));
-  const flagged = visible.filter((r) => {
-    const def = getMarker(r.marker);
-    return flagOf({ value: r.value, low: r.refLow ?? def?.ref?.low, high: r.refHigh ?? def?.ref?.high });
-  }).length;
+  const countFlagged = (results: LabResult[]) => results.filter((r) => rangeOf(r).flag).length;
 
   return (
-    <div>
-      <p className="mb-4 text-sm text-muted">
-        Blood test, {formatDay(latest.date, true)}
-        {latest.lab ? ` · ${latest.lab}` : ""} · {visible.length} markers, {flagged} out of range
-      </p>
-      <div className="flex flex-col gap-6">
-        {order.map((group) => (
-          <div key={group}>
-            <h4 className="text-xs uppercase tracking-[0.14em] text-subtle">{group}</h4>
-            <ul className="mt-1">
-              {groups.get(group)!.map((r) => (
-                <MarkerRow key={r.marker} result={r} previous={priorByMarker.get(r.marker)} />
-              ))}
-            </ul>
-          </div>
-        ))}
+    <section className="min-w-0 md:col-span-6">
+      <div className="mb-4 mt-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 className="kicker">
+          <b>●</b>&nbsp;&nbsp;Blood test
+        </h2>
+        <p className="text-sm text-muted">
+          {formatDay(latest.date, true)}
+          {latest.lab ? ` · ${latest.lab}` : ""} · {visible.length} markers, {countFlagged(visible)} out of range
+        </p>
       </div>
-    </div>
+      {/* CSS columns, not a grid: cards differ in height and should pack tightly. */}
+      <div className="-mb-3 gap-4 md:-mb-4 lg:columns-2">
+        {order.map((group) => {
+          const results = groups.get(group)!;
+          const flagged = countFlagged(results);
+          return (
+            <div key={group} className="tile mb-3 break-inside-avoid !px-6 !pb-3 !pt-5 md:mb-4">
+              <div className="mb-3 flex items-baseline justify-between gap-4">
+                {/* "Blood" alone would repeat the section heading. */}
+                <h3 className="font-serif text-xl tracking-tight">{group === "Blood" ? "Blood cells" : group}</h3>
+                <span className="kicker">
+                  {flagged ? `${flagged} of ${results.length} out of range` : `${results.length} ${results.length === 1 ? "marker" : "markers"}`}
+                </span>
+              </div>
+              <ul>
+                {results.map((r) => (
+                  <MarkerRow key={r.marker} result={r} previous={priorByMarker.get(r.marker)} />
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 

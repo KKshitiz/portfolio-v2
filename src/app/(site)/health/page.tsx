@@ -63,11 +63,7 @@ export default async function HealthPage() {
           />
         </Tile>
       )}
-      {labs.length > 0 && (
-        <Tile title="Blood" note="Latest test" className="md:col-span-6">
-          <BloodPanel reports={labs} />
-        </Tile>
-      )}
+      {labs.length > 0 && <BloodPanel reports={labs} />}
     </>
   );
 

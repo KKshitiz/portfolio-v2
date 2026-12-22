@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ProjectStats, ProjectThumbnail } from "@/components/project-preview";
 import { HealthTile } from "@/components/home/health-tile";
 import {
   getAllBlogPosts,
@@ -29,6 +30,12 @@ export default function Home() {
   const featuredProjects = getAllProjects()
     .filter((project) => project.frontmatter.featured)
     .slice(0, 3);
+  // Fill the six-column row whether one, two or three projects are featured.
+  const projectSpan =
+    { 1: "md:col-span-6", 2: "md:col-span-3" }[featuredProjects.length] ?? "md:col-span-2";
+  // Tile numbers after the projects, which take 02 onwards.
+  const noteNumber = featuredProjects.length + 2;
+  const linksNumber = noteNumber + (latestNote ? 1 : 0);
 
   return (
     <div data-wide className="flex flex-col gap-14 sm:gap-20">
@@ -144,7 +151,7 @@ export default function Home() {
               key={project.slug}
               href={href}
               {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-              className="tile group rise min-h-[15rem] md:col-span-2"
+              className={`tile group rise min-h-[15rem] ${projectSpan}`}
               style={{ "--i": 5 + i } as React.CSSProperties}
             >
               <div className="flex items-start justify-between">
@@ -154,11 +161,13 @@ export default function Home() {
                   className="text-subtle transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-highlight"
                 />
               </div>
-              <div className="mt-auto pt-10">
+              <ProjectThumbnail project={project.frontmatter} />
+              <div className={project.frontmatter.image ? "pt-6" : "mt-auto pt-10"}>
                 <h3 className="font-serif text-2xl tracking-tight transition-colors group-hover:text-highlight">
                   {name}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted">{description}</p>
+                <ProjectStats project={project.frontmatter} />
                 {tags && tags.length > 0 && (
                   <ul className="mt-4 flex flex-wrap gap-1.5">
                     {tags.map((tag) => (
@@ -182,7 +191,7 @@ export default function Home() {
             className="tile group rise md:col-span-3"
             style={{ "--i": 8 } as React.CSSProperties}
           >
-            <TileHeader index="05" label="From the notebook" />
+            <TileHeader index={`0${noteNumber}`} label="From the notebook" />
             <blockquote className="mt-8 font-serif text-2xl italic leading-snug tracking-tight">
               <span className="text-highlight">“</span>
               {latestNote.content.trim()}
@@ -198,7 +207,7 @@ export default function Home() {
           className={`tile rise ${latestNote ? "md:col-span-3" : "md:col-span-6"}`}
           style={{ "--i": 9 } as React.CSSProperties}
         >
-          <TileHeader index="06" label={olderPosts.length > 0 ? "More writing" : "Elsewhere"} />
+          <TileHeader index={`0${linksNumber}`} label={olderPosts.length > 0 ? "More writing" : "Elsewhere"} />
           <ul className="mt-6 flex flex-col">
             {olderPosts.slice(0, 3).map((post) => (
               <RowLink

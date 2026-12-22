@@ -10,6 +10,7 @@ import {
   PERSON_ID,
 } from "@/lib/seo";
 import { PageHeader, rise } from "@/components/page-header";
+import { ProjectStats, ProjectThumbnail } from "@/components/project-preview";
 import { getAllProjects, type ProjectFrontmatter, type Post } from "@/lib/content";
 import { getManyRepoStats, type RepoStats } from "@/lib/github";
 
@@ -111,7 +112,7 @@ function ProjectRow({
 
   return (
     <li
-      className={`tile tile-link rise group/tile min-h-[18rem] ${wide ? "md:col-span-2 md:min-h-[20rem] md:p-8" : ""}`}
+      className={`tile tile-link rise group min-h-[18rem] ${wide ? "md:col-span-2 md:min-h-[20rem] md:p-8" : ""}`}
       style={rise(3 + index)}
     >
       <div className="flex items-start justify-between gap-4">
@@ -137,7 +138,9 @@ function ProjectRow({
         )}
       </div>
 
-      <div className="mt-auto pt-10">
+      <ProjectThumbnail project={project.frontmatter} priority={index < 2} />
+
+      <div className={`flex flex-1 flex-col ${project.frontmatter.image ? "pt-6" : "mt-auto pt-10"}`}>
         <h2 className={`font-serif tracking-tight ${wide ? "text-4xl sm:text-5xl" : "text-3xl"}`}>
           {hostedUrl ? (
             <a
@@ -154,6 +157,8 @@ function ProjectRow({
         </h2>
         <p className={`mt-3 leading-relaxed text-muted ${wide ? "max-w-xl text-lg" : ""}`}>{description}</p>
 
+        <ProjectStats project={project.frontmatter} />
+
         {chips.length > 0 && (
           <ul className="mt-5 flex flex-wrap gap-1.5">
             {chips.map((chip) => (
@@ -167,39 +172,41 @@ function ProjectRow({
           </ul>
         )}
 
-        <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-border pt-5">
-          {hostedUrl && (
-            <a
-              href={hostedUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-full bg-highlight px-3.5 py-1.5 font-mono text-[0.7rem] uppercase tracking-wider text-background transition-opacity hover:opacity-85"
-            >
-              Visit
-              <ArrowUpRight size={13} />
-            </a>
-          )}
-          {repo && (
-            <a
-              href={stats?.url ?? `https://github.com/${repo}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${name} on GitHub`}
-              className="inline-flex items-center gap-1.5 rounded-full border border-border px-3.5 py-1.5 font-mono text-[0.7rem] uppercase tracking-wider text-muted transition-colors hover:border-[var(--border-strong)] hover:text-foreground"
-            >
-              <Github size={13} />
-              Code
-            </a>
-          )}
-          {stats && (
-            <span className="ml-auto font-mono text-[0.68rem] uppercase tracking-wider text-subtle">
-              Updated{" "}
-              {new Date(stats.pushedAt).toLocaleDateString("en-US", {
-                month: "short",
-                year: "numeric",
-              })}
-            </span>
-          )}
+        <div className="mt-auto pt-6">
+          <div className="flex flex-wrap items-center gap-2 border-t border-border pt-5">
+            {hostedUrl && (
+              <a
+                href={hostedUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-full bg-highlight px-3.5 py-1.5 font-mono text-[0.7rem] uppercase tracking-wider text-background transition-opacity hover:opacity-85"
+              >
+                Visit
+                <ArrowUpRight size={13} />
+              </a>
+            )}
+            {repo && (
+              <a
+                href={stats?.url ?? `https://github.com/${repo}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${name} on GitHub`}
+                className="inline-flex items-center gap-1.5 rounded-full border border-border px-3.5 py-1.5 font-mono text-[0.7rem] uppercase tracking-wider text-muted transition-colors hover:border-[var(--border-strong)] hover:text-foreground"
+              >
+                <Github size={13} />
+                Code
+              </a>
+            )}
+            {stats && (
+              <span className="ml-auto font-mono text-[0.68rem] uppercase tracking-wider text-subtle">
+                Updated{" "}
+                {new Date(stats.pushedAt).toLocaleDateString("en-US", {
+                  month: "short",
+                  year: "numeric",
+                })}
+              </span>
+            )}
+          </div>
         </div>
       </div>
     </li>

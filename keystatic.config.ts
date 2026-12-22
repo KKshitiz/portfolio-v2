@@ -136,6 +136,30 @@ export default config({
           description:
             "owner/name — used to pull live stars, language and last-updated. Leave blank for private or non-GitHub projects.",
         }),
+        image: fields.image({
+          label: "Thumbnail",
+          description: "Screenshot of the live site, 16:9.",
+          directory: "public/images/projects",
+          publicPath: "/images/projects",
+        }),
+        stats: fields.array(
+          fields.object({
+            value: fields.text({ label: "Value", validation: { length: { min: 1 } } }),
+            label: fields.text({ label: "Label", validation: { length: { min: 1 } } }),
+          }),
+          {
+            label: "Stats",
+            description: "Two or three headline numbers, e.g. 7 / challenges.",
+            itemLabel: (props) =>
+              `${props.fields.value.value} ${props.fields.label.value}`,
+          }
+        ),
+        liveUsage: fields.checkbox({
+          label: "Show live usage from PostHog",
+          description:
+            "Adds daily visitor and usage counts. Only for Learn Homelabbing: the site is connected to that PostHog project.",
+          defaultValue: false,
+        }),
         tags,
         featured: fields.checkbox({
           label: "Featured on home page",

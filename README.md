@@ -46,9 +46,16 @@ Copy `.env.example` to `.env`. Everything is optional for local development:
 with no `NEXT_PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` set, the editor runs in local
 mode and needs no auth.
 
-For production, visit `/keystatic` on the deployed site once and follow the
-GitHub App setup. It generates four `KEYSTATIC_*` values — copy all of them into
-your Vercel environment variables.
+The live editor signs in through the
+[KKshitiz Keystatic](https://github.com/apps/kkshitiz-keystatic) GitHub App. Its
+four values (`KEYSTATIC_*` and `NEXT_PUBLIC_KEYSTATIC_GITHUB_APP_SLUG`) go in the
+Vercel environment variables, followed by a redeploy.
+
+To create a new app, Keystatic only allows it from a dev server: run
+`NEXT_PUBLIC_KEYSTATIC_GITHUB_APP_SLUG=setup pnpm dev`, open
+http://127.0.0.1:3000/keystatic/setup and paste (don't type) the site address,
+`https://www.kshitizkamal.in`. The values are written to `.env`. To keep the
+local editor saving to disk afterwards, set the slug to `""` in `.env.local`.
 
 `GITHUB_TOKEN` is optional and only raises the projects-page API rate limit from
 60/hour to 5,000/hour.
