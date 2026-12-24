@@ -62,5 +62,6 @@
 {"date":"2026-12-19","sleep":{"start":"23:07","end":"06:03","totalMin":402,"deep":89,"rem":78,"light":235,"awake":14,"score":69},"readiness":95,"hrv":58,"rhr":55,"weightKg":null,"steps":18218,"load":160,"vo2max":43},
 {"date":"2026-12-20","sleep":{"start":"03:05","end":"09:07","totalMin":352,"deep":74,"rem":63,"light":215,"awake":10,"score":64},"readiness":93,"hrv":63,"rhr":58,"weightKg":null,"steps":3040,"load":null,"vo2max":null},
 {"date":"2026-12-21","sleep":{"start":"01:00","end":"08:18","totalMin":429,"deep":56,"rem":115,"light":258,"awake":9,"score":79},"readiness":96,"hrv":76,"rhr":57,"weightKg":null,"steps":4938,"load":38,"vo2max":null},
-{"date":"2026-12-22","sleep":{"start":"00:10","end":"08:30","totalMin":487,"deep":92,"rem":125,"light":270,"awake":13,"score":91},"readiness":99,"hrv":83,"rhr":55,"weightKg":null,"steps":1407,"load":null,"vo2max":null}
+{"date":"2026-12-22","sleep":{"start":"00:10","end":"08:30","totalMin":487,"deep":92,"rem":125,"light":270,"awake":13,"score":91},"readiness":99,"hrv":83,"rhr":55,"weightKg":null,"steps":4441,"load":null,"vo2max":null},
+{"date":"2026-12-23","sleep":null,"readiness":null,"hrv":null,"rhr":null,"weightKg":null,"steps":6,"load":null,"vo2max":null}
 ]
