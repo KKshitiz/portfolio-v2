@@ -28,6 +28,7 @@ import {
   sportLabel,
   trainingTotals,
   weightSeries,
+  workoutDate,
   workoutsSince,
   type ReadinessBand,
 } from "@/lib/health/stats";
@@ -43,7 +44,9 @@ export const metadata: Metadata = buildMetadata({
 });
 
 // Fully static: the daily data, body scans, labs and events all live in the
-// repo, and the morning data commit (and any content edit) triggers a deploy.
+// repo, and the twice-daily data commit (and any content edit) triggers a deploy. The page
+// can be days older than the visitor's clock, so readings carry their own date,
+// never "today" or "last night".
 
 export default async function HealthPage() {
   const [data, profile, scans, labs] = await Promise.all([
@@ -107,7 +110,7 @@ export default async function HealthPage() {
         {data && <p>Last synced {formatSyncTime(data.meta.generatedAt)}.</p>}
         <p>
           Sleep, recovery, steps and runs come from{" "}
-          {profile?.sources.length ? profile.sources.join(", ") : "my watch and apps"}, pulled once a day by a
+          {profile?.sources.length ? profile.sources.join(", ") : "my watch and apps"}, pulled twice a day by a
           small job on my home server. Body scans and blood tests are added by hand. Not medical advice.
           {profile?.stravaUrl && (
             <>
@@ -142,14 +145,18 @@ function Daily({
 }) {
   const { days, workouts } = data;
   const end = days[days.length - 1].date;
-  const today = days[days.length - 1];
+  // The gym log can be newer than the last watch day, so training runs up to the sync.
+  const syncedOn = data.meta.generatedAt.slice(0, 10);
+  const trainingEnd = syncedOn > end ? syncedOn : end;
 
   const days14 = lastNDays(days, 14, end);
   const days60 = lastNDays(days, 60, end);
   const days182 = lastNDays(days, 182, end);
   const days365 = lastNDays(days, 365, end);
-  const year = workoutsSince(workouts, addDays(end, -364));
-  const week = workoutsSince(workouts, addDays(end, -6));
+  const year = workoutsSince(workouts, addDays(trainingEnd, -364));
+  const weekStart = addDays(trainingEnd, -6);
+  const week = workoutsSince(workouts, weekStart);
+  const weekRange = `${formatDay(weekStart)} – ${formatDay(trainingEnd)}`;
 
   const sleep = sleepSummary(days60);
   const lastSleep = latest(days, "sleep");
@@ -170,13 +177,14 @@ function Daily({
   const lifts = liftProgress(year).slice(0, 6);
   const info = (key: Parameters<typeof metricInfo>[0]) => metricInfo(key, person);
 
-  // Today's steps are a running total until midnight, so averages use full days.
-  const stepsToday = today.steps;
-  const steps7 = mean(lastNDays(days, 7, addDays(end, -1)).map((d) => d.steps));
+  // The newest day's steps can be a running total, so averages use the days before it.
+  const steps = latest(days, "steps");
+  const steps7 = steps ? mean(lastNDays(days, 7, addDays(steps.date, -1)).map((d) => d.steps)) : null;
   const steps60 = mean(days60.slice(0, -1).map((d) => d.steps));
   const stepsMax = Math.max(0, ...days14.map((d) => d.steps ?? 0));
 
   const firstOf = (arr: typeof days, key: "hrv" | "rhr") => mean(arr.slice(0, 7).map((d) => d[key]));
+  const since = formatDay(days182[0].date);
   const hrvStart = firstOf(days182, "hrv");
   const rhrStart = firstOf(days182, "rhr");
   const weightStart = weightReadings.length > 1 ? weightReadings[0] : null;
@@ -188,7 +196,7 @@ function Daily({
     <>
       <PageHeader
         section="/health"
-        label={`Health · ${formatLongDay(end)}`}
+        label={`Health · Updated ${formatLongDay(syncedOn)}`}
         title="Sleep, recovery and training"
         intro={profile?.routine}
       />
@@ -196,9 +204,9 @@ function Daily({
       {highlights}
 
       <Grid>
-        {/* --- Today, at a glance -------------------------------------------- */}
+        {/* --- Latest readings, at a glance -------------------------------------------- */}
         <div className="tile rise min-h-[22rem] md:col-span-2 md:row-span-2 md:p-8" style={rise(3)}>
-          <Kicker label="Readiness" info={info("readiness")} right="today" />
+          <Kicker label="Readiness" info={info("readiness")} right={readiness ? formatDay(readiness.date) : undefined} />
           <div className="mt-8 flex items-end gap-3">
             <span className="font-serif text-7xl leading-none tracking-tighter">
               {readiness?.value ?? "–"}
@@ -214,8 +222,8 @@ function Daily({
           </div>
           <p className="mt-1 text-sm text-muted">{band ? `${BAND_LABEL[band]} — ${READY_HINT[band]}` : "No score yet"}</p>
           <dl className="mt-6 grid grid-cols-2 gap-3 border-t border-border pt-4 text-sm">
-            <MiniStat label="HRV" value={hrv ? String(hrv.value) : "–"} unit="ms" info={info("hrv")} />
-            <MiniStat label="Resting HR" value={rhr ? String(rhr.value) : "–"} unit="bpm" info={info("rhr")} />
+            <MiniStat label="HRV" value={hrv ? String(hrv.value) : "–"} unit="ms" info={info("hrv")} date={hrv && hrv.date !== readiness?.date ? hrv.date : undefined} />
+            <MiniStat label="Resting HR" value={rhr ? String(rhr.value) : "–"} unit="bpm" info={info("rhr")} date={rhr && rhr.date !== readiness?.date ? rhr.date : undefined} />
           </dl>
           <div className="mt-auto pt-6">
             <MiniBars
@@ -230,7 +238,7 @@ function Daily({
         </div>
 
         <div className="tile rise md:col-span-2" style={rise(4)}>
-          <Kicker label="Sleep" info={info("sleepScore")} right="last night" />
+          <Kicker label="Sleep" info={info("sleepScore")} right={lastSleep ? formatDay(lastSleep.date) : undefined} />
           <p className="mt-6 font-serif text-5xl leading-none tracking-tight">
             {lastSleep ? formatDuration(lastSleep.value.totalMin) : "–"}
           </p>
@@ -240,18 +248,18 @@ function Daily({
           </p>
           {lastSleep && lastSleep.value.deep != null && (
             <div className="mt-auto pt-6">
-              <NightBar sleep={lastSleep.value} />
+              <NightBar sleep={lastSleep.value} date={lastSleep.date} />
             </div>
           )}
         </div>
 
         <div className="tile rise md:col-span-2" style={rise(5)}>
-          <Kicker label="Steps" info={info("steps")} right="today" />
+          <Kicker label="Steps" info={info("steps")} right={steps ? formatDay(steps.date) : undefined} />
           <p className="mt-6 font-serif text-5xl leading-none tracking-tight">
-            {stepsToday != null ? formatNumber(stepsToday) : "–"}
+            {steps ? formatNumber(steps.value) : "–"}
           </p>
           <p className="mt-2 text-sm text-muted">
-            {steps7 != null ? `${formatNumber(steps7)} a day this week` : "No step data yet"}
+            {steps7 != null ? `${formatNumber(steps7)} a day over the 7 days before` : "No step data yet"}
           </p>
           <div className="mt-auto pt-6">
             <MiniBars days={days14} value={(d) => d.steps} max={Math.max(stepsMax, 10000)} format={(v) => `${formatNumber(v)} steps`} />
@@ -259,13 +267,14 @@ function Daily({
         </div>
 
         <div className="tile rise md:col-span-2" style={rise(6)}>
-          <Kicker label="Training" info={info("load")} right="this week" />
+          <Kicker label="Training" info={info("load")} right={weekRange} />
           <p className="mt-6 font-serif text-5xl leading-none tracking-tight">
             {weekTotals.count}
             <span className="ml-2 text-2xl text-muted">{weekTotals.count === 1 ? "workout" : "workouts"}</span>
           </p>
           <p className="mt-2 text-sm text-muted">
-            {formatNumber(weekTotals.hours, 1)} h · today {today.load ? `load ${Math.round(today.load)}` : "rest"}
+            {formatNumber(weekTotals.hours, 1)} h
+            {week.length > 0 && ` · latest ${formatDay(workoutDate(week[week.length - 1]))}`}
           </p>
           {week.length > 0 && (
             <ul className="mt-auto flex flex-wrap gap-1.5 pt-6">
@@ -291,14 +300,14 @@ function Daily({
           {vo2 && (
             <p className="mt-auto pt-6 text-sm text-muted">
               VO₂ max <span className="font-semibold text-foreground">{vo2.value.toFixed(0)}</span>
-              <InfoTip title="VO₂ max" text={info("vo2max")} />
+              <InfoTip title="VO₂ max" text={info("vo2max")} /> · {formatDay(vo2.date)}
             </p>
           )}
         </div>
 
         {/* --- Recovery ------------------------------------------------------- */}
         <Tile title="Recovery" note="Last 6 months" className="md:col-span-6">
-          <MetricHeader title="Daily readiness" value={readiness ? `${readiness.value}%` : "–"} note="today" info={info("readiness")} />
+          <MetricHeader title="Daily readiness" value={readiness ? `${readiness.value}%` : "–"} note={readiness ? formatDay(readiness.date) : undefined} info={info("readiness")} />
           <ReadinessBars days={days182} />
           <div className="mt-3">
             <BandLegend counts={counts} />
@@ -310,7 +319,7 @@ function Daily({
             title="Heart rate variability"
             value={hrv ? String(hrv.value) : "–"}
             unit="ms"
-            note={hrv && hrvStart ? `${formatDelta(hrv.value - hrvStart)} ms vs 6 months ago` : undefined}
+            note={hrv && hrvStart ? `${formatDay(hrv.date)} · ${formatDelta(hrv.value - hrvStart)} ms since ${since}` : undefined}
             info={info("hrv")}
           />
           <LineChart points={days182.map((d) => ({ date: d.date, value: d.hrv }))} unit="ms" label="Overnight HRV" />
@@ -321,7 +330,7 @@ function Daily({
             title="Resting heart rate"
             value={rhr ? String(rhr.value) : "–"}
             unit="bpm"
-            note={rhr && rhrStart ? `${formatDelta(rhr.value - rhrStart)} bpm vs 6 months ago` : undefined}
+            note={rhr && rhrStart ? `${formatDay(rhr.date)} · ${formatDelta(rhr.value - rhrStart)} bpm since ${since}` : undefined}
             info={info("rhr")}
           />
           <LineChart points={days182.map((d) => ({ date: d.date, value: d.rhr }))} unit="bpm" label="Resting heart rate" />
@@ -348,7 +357,7 @@ function Daily({
                   <MetricHeader
                     title="Hours asleep"
                     value={lastSleep ? formatDuration(lastSleep.value.totalMin) : "–"}
-                    note="last night"
+                    note={lastSleep ? formatDay(lastSleep.date) : undefined}
                     info={info("hoursAsleep")}
                   />
                   <SleepColumns days={days60} />
@@ -405,7 +414,7 @@ function Daily({
 
         {vo2 && (
           <Tile title="Fitness" note="Watch estimate" className="md:col-span-3">
-            <MetricHeader title="VO₂ max" value={vo2.value.toFixed(1)} unit="ml/kg/min" info={info("vo2max")} />
+            <MetricHeader title="VO₂ max" value={vo2.value.toFixed(1)} unit="ml/kg/min" note={formatDay(vo2.date)} info={info("vo2max")} />
             <LineChart
               points={days365.map((d) => ({ date: d.date, value: d.vo2max }))}
               unit="ml/kg/min"
@@ -423,7 +432,7 @@ function Daily({
             {formatNumber(totals.count)} workouts,{" "}
             <span className="text-muted">{formatNumber(totals.hours)} hours in 12 months</span>
           </p>
-          <TrainingHeatmap weeks={heatmap(year, end)} />
+          <TrainingHeatmap weeks={heatmap(year, trainingEnd)} />
         </Tile>
 
         <Tile className="md:col-span-2">
@@ -442,7 +451,7 @@ function Daily({
           )}
         </Tile>
 
-        <Tile title="This week" className="md:col-span-6">
+        <Tile title="Last 7 days" note={weekRange} className="md:col-span-6">
           <ActivityFeed workouts={week} />
         </Tile>
 
@@ -501,7 +510,8 @@ function Kicker({ label, info, right }: { label: string; info?: string; right?: 
   );
 }
 
-function MiniStat({ label, value, unit, info }: { label: string; value: string; unit?: string; info?: string }) {
+/** `date` is for a reading from a different day than the rest of its tile. */
+function MiniStat({ label, value, unit, info, date }: { label: string; value: string; unit?: string; info?: string; date?: string }) {
   return (
     <div>
       <dt className="kicker flex items-center">
@@ -511,6 +521,7 @@ function MiniStat({ label, value, unit, info }: { label: string; value: string; 
       <dd className="mt-1 font-serif text-xl">
         {value}
         {unit && <span className="ml-1 text-sm text-muted">{unit}</span>}
+        {date && <span className="block font-sans text-xs text-subtle">{formatDay(date)}</span>}
       </dd>
     </div>
   );
@@ -561,8 +572,8 @@ const NIGHT_STAGES = [
   { key: "awake", label: "Awake", color: "var(--stage-awake)" },
 ] as const;
 
-/** Last night's stages as one thin segmented bar with minutes under it. */
-function NightBar({ sleep }: { sleep: NonNullable<Day["sleep"]> }) {
+/** One night's stages as one thin segmented bar with minutes under it. */
+function NightBar({ sleep, date }: { sleep: NonNullable<Day["sleep"]>; date: string }) {
   const total = NIGHT_STAGES.reduce((sum, s) => sum + (sleep[s.key] ?? 0), 0) || 1;
   return (
     <div>
@@ -572,7 +583,7 @@ function NightBar({ sleep }: { sleep: NonNullable<Day["sleep"]> }) {
             key={s.key}
             className="chart-mark"
             style={{ width: `${((sleep[s.key] ?? 0) / total) * 100}%`, background: s.color }}
-            data-tip={`${formatDuration(sleep[s.key] ?? 0)}\n${s.label} sleep last night`}
+            data-tip={`${formatDuration(sleep[s.key] ?? 0)}\n${s.label}, ${formatDay(date, true)}`}
           />
         ))}
       </div>

@@ -100,7 +100,7 @@ export function SportList({ rows, initial = 5 }: { rows: SportRow[]; initial?: n
 }
 
 export function ActivityFeed({ workouts }: { workouts: Workout[] }) {
-  if (workouts.length === 0) return <p className="text-sm text-subtle">No workouts this week.</p>;
+  if (workouts.length === 0) return <p className="text-sm text-subtle">No workouts in these 7 days.</p>;
   return (
     <ul>
       {[...workouts].reverse().map((w) => (

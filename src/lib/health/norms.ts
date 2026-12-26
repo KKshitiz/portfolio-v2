@@ -114,15 +114,15 @@ type Info = { what: string; norm: (p: Person) => string | null };
 
 const INFO: Record<MetricKey, Info> = {
   sleepScore: {
-    what: "Zepp's 0–100 rating of last night: how long, how deep and how restless the sleep was.",
+    what: "Zepp's 0–100 rating of the night: how long, how deep and how restless the sleep was.",
     norm: () => "Zepp counts 80+ as good and under 60 as poor. There's no published population average.",
   },
   readiness: {
-    what: "Zepp's 0–100 estimate of how recovered the body is this morning, from overnight HRV, resting heart rate, sleep and recent training. Higher means ready for a harder day.",
+    what: "Zepp's 0–100 estimate of how recovered the body is that morning, from overnight HRV, resting heart rate, sleep and recent training. Higher means ready for a harder day.",
     norm: () => "The bands here are 67+ high, 34–66 medium and under 34 low. The score is personal, so there's no population average.",
   },
   load: {
-    what: "How hard today's training was. Watch workouts use Zepp's exercise load. Gym sessions use heart rate from the watch during the session (Banister TRIMP), or effort × minutes when there's no heart rate.",
+    what: "How hard the day's training was. Watch workouts use Zepp's exercise load. Gym sessions use heart rate from the watch during the session (Banister TRIMP), or effort × minutes when there's no heart rate.",
     norm: () => "Easy sessions score roughly 20–60, hard ones 100+. Week-to-week trends matter more than any single day.",
   },
   hrv: {
@@ -161,7 +161,7 @@ const INFO: Record<MetricKey, Info> = {
         : "Recommended for adults 18–64: 7–9 hours (National Sleep Foundation).",
   },
   steps: {
-    what: "Steps counted by the watch each day, midnight to midnight. Today's number is a running total until the day ends.",
+    what: "Steps counted by the watch each day, midnight to midnight. The newest day can be a running total.",
     norm: (p) =>
       p.age !== undefined && p.age >= 60
         ? "Adults average about 5,000 a day. For 60 and over, the health benefit levels off around 6,000–8,000 steps (Paluch et al. 2022, Lancet Public Health)."

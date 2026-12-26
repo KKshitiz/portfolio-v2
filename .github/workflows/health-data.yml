@@ -1,7 +1,7 @@
 # Copies the daily health data (days, workouts, meta JSON) from the private
-# KKshitiz/health-data repo into content/health/data once a day, and commits
+# KKshitiz/health-data repo into content/health/data twice a day, and commits
 # it when something changed. The homelab health-sync worker pushes there at
-# 2 am; the commit to main triggers the normal Vercel deploy of /health.
+# 4 am and 4 pm IST; the commit to main triggers the normal Vercel deploy of /health.
 #
 # Needs one repo secret, HEALTH_DATA_DEPLOY_KEY: the private half of a
 # read-only deploy key on KKshitiz/health-data.
@@ -9,7 +9,7 @@ name: Update health data
 
 on:
   schedule:
-    - cron: "30 1 * * *" # 07:00 IST daily
+    - cron: "30 1,13 * * *" # 07:00 and 19:00 IST
   workflow_dispatch:
 
 permissions:
@@ -54,4 +54,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Update health data ($(date -u +%Y-%m-%d))"
+          # The social stats job can push to main at the same moment.
+          git pull --rebase
           git push
