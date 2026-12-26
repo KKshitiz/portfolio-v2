@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-25T07:57:39.579Z",
+  "updatedAt": "2026-12-26T07:40:53.863Z",
   "followers": {
     "github": 137,
-    "youtube": 118,
+    "youtube": 120,
     "threads": 223,
-    "instagram": 17282
+    "instagram": 17479
   },
   "details": {
     "github": [
@@ -22,7 +22,7 @@
     "youtube": [
       {
         "label": "Total views",
-        "value": 88039,
+        "value": 89475,
         "period": "total"
       },
       {
@@ -34,7 +34,7 @@
     "threads": [
       {
         "label": "Views",
-        "value": 14567,
+        "value": 14587,
         "period": "30d",
         "source": "api"
       },
@@ -54,19 +54,19 @@
     "instagram": [
       {
         "label": "Views",
-        "value": 1977752,
+        "value": 2039197,
         "period": "30d",
         "source": "buffer"
       },
       {
         "label": "Likes",
-        "value": 56988,
+        "value": 59005,
         "period": "30d",
         "source": "api"
       },
       {
         "label": "Saves",
-        "value": 61200,
+        "value": 62845,
         "period": "30d",
         "source": "buffer"
       }
@@ -80,13 +80,13 @@
       },
       {
         "label": "Impressions",
-        "value": 31,
+        "value": 110,
         "period": "30d",
         "source": "buffer"
       },
       {
         "label": "Likes",
-        "value": 1,
+        "value": 3,
         "period": "30d",
         "source": "buffer"
       }
@@ -96,10 +96,10 @@
     "instagram": {
       "metrics": {
         "posts": 8,
-        "likes": 56988,
-        "comments": 685,
-        "views": 1977752,
-        "saves": 61200
+        "likes": 59005,
+        "comments": 697,
+        "views": 2039197,
+        "saves": 62845
       },
       "sources": {
         "posts": "api",
@@ -112,7 +112,7 @@
     "threads": {
       "metrics": {
         "posts": 6,
-        "views": 14567,
+        "views": 14587,
         "likes": 93,
         "comments": 14,
         "reposts": 8
@@ -128,10 +128,10 @@
     "x": {
       "metrics": {
         "posts": 2,
-        "likes": 1,
-        "comments": 1,
+        "likes": 3,
+        "comments": 2,
         "reposts": 0,
-        "impressions": 31
+        "impressions": 110
       },
       "sources": {
         "posts": "buffer",
@@ -152,11 +152,11 @@
         "stats": [
           {
             "label": "Likes",
-            "value": 44361
+            "value": 44351
           },
           {
             "label": "Comments",
-            "value": 454
+            "value": 453
           }
         ],
         "image": "/social/top/instagram-18117261787987757.jpg"
@@ -169,11 +169,11 @@
         "stats": [
           {
             "label": "Likes",
-            "value": 38745
+            "value": 40321
           },
           {
             "label": "Comments",
-            "value": 444
+            "value": 457
           }
         ],
         "image": "/social/top/instagram-18104416433431016.jpg"
@@ -186,7 +186,7 @@
         "stats": [
           {
             "label": "Likes",
-            "value": 19083
+            "value": 19266
           },
           {
             "label": "Comments",
@@ -205,7 +205,7 @@
         "stats": [
           {
             "label": "Views",
-            "value": 42161
+            "value": 42162
           },
           {
             "label": "Likes",
@@ -222,7 +222,7 @@
         "stats": [
           {
             "label": "Views",
-            "value": 11701
+            "value": 11704
           },
           {
             "label": "Likes",
@@ -239,7 +239,7 @@
         "stats": [
           {
             "label": "Views",
-            "value": 7459
+            "value": 7466
           },
           {
             "label": "Likes",
@@ -308,11 +308,11 @@
         "stats": [
           {
             "label": "Views",
-            "value": 28349
+            "value": 28754
           },
           {
             "label": "Likes",
-            "value": 350
+            "value": 352
           }
         ],
         "image": "/social/top/youtube-dPvl5SavcHw.jpg"
@@ -325,11 +325,11 @@
         "stats": [
           {
             "label": "Views",
-            "value": 24745
+            "value": 25411
           },
           {
             "label": "Likes",
-            "value": 218
+            "value": 219
           }
         ],
         "image": "/social/top/youtube-YB4ADxTfGBU.jpg"
@@ -342,7 +342,7 @@
         "stats": [
           {
             "label": "Views",
-            "value": 6818
+            "value": 6906
           },
           {
             "label": "Likes",
@@ -355,9 +355,9 @@
   },
   "last30Days": {
     "posts": 16,
-    "views": 1992319,
-    "likes": 57082,
-    "comments": 700,
-    "metricsUpdatedAt": "2026-12-25T05:09:22.713Z"
+    "views": 2053784,
+    "likes": 59101,
+    "comments": 713,
+    "metricsUpdatedAt": "2026-12-26T06:26:21.795Z"
   }
 }
