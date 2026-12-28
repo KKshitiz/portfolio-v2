@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-27T07:39:36.961Z",
+  "updatedAt": "2026-12-28T08:41:33.871Z",
   "followers": {
     "github": 139,
-    "youtube": 121,
-    "threads": 223,
-    "instagram": 17675
+    "youtube": 122,
+    "threads": 222,
+    "instagram": 17895
   },
   "details": {
     "github": [
@@ -22,7 +22,7 @@
     "youtube": [
       {
         "label": "Total views",
-        "value": 91441,
+        "value": 92285,
         "period": "total"
       },
       {
@@ -34,13 +34,13 @@
     "threads": [
       {
         "label": "Views",
-        "value": 14589,
+        "value": 14233,
         "period": "30d",
         "source": "api"
       },
       {
         "label": "Likes",
-        "value": 93,
+        "value": 77,
         "period": "30d",
         "source": "api"
       },
@@ -54,19 +54,19 @@
     "instagram": [
       {
         "label": "Views",
-        "value": 2099042,
+        "value": 2112938,
         "period": "30d",
         "source": "buffer"
       },
       {
         "label": "Likes",
-        "value": 60297,
+        "value": 60640,
         "period": "30d",
         "source": "api"
       },
       {
         "label": "Saves",
-        "value": 64462,
+        "value": 65116,
         "period": "30d",
         "source": "buffer"
       }
@@ -80,7 +80,7 @@
       },
       {
         "label": "Impressions",
-        "value": 128,
+        "value": 132,
         "period": "30d",
         "source": "buffer"
       },
@@ -95,11 +95,11 @@
   "recent": {
     "instagram": {
       "metrics": {
-        "posts": 8,
-        "likes": 60297,
-        "comments": 711,
-        "views": 2099042,
-        "saves": 64462
+        "posts": 7,
+        "likes": 60640,
+        "comments": 693,
+        "views": 2112938,
+        "saves": 65116
       },
       "sources": {
         "posts": "api",
@@ -111,10 +111,10 @@
     },
     "threads": {
       "metrics": {
-        "posts": 6,
-        "views": 14589,
-        "likes": 93,
-        "comments": 14,
+        "posts": 5,
+        "views": 14233,
+        "likes": 77,
+        "comments": 13,
         "reposts": 8
       },
       "sources": {
@@ -131,7 +131,7 @@
         "likes": 4,
         "comments": 2,
         "reposts": 0,
-        "impressions": 128
+        "impressions": 132
       },
       "sources": {
         "posts": "buffer",
@@ -152,11 +152,11 @@
         "stats": [
           {
             "label": "Likes",
-            "value": 44344
+            "value": 44340
           },
           {
             "label": "Comments",
-            "value": 453
+            "value": 452
           }
         ],
         "image": "/social/top/instagram-18117261787987757.jpg"
@@ -169,11 +169,11 @@
         "stats": [
           {
             "label": "Likes",
-            "value": 41305
+            "value": 42186
           },
           {
             "label": "Comments",
-            "value": 470
+            "value": 477
           }
         ],
         "image": "/social/top/instagram-18104416433431016.jpg"
@@ -186,7 +186,7 @@
         "stats": [
           {
             "label": "Likes",
-            "value": 19499
+            "value": 19804
           },
           {
             "label": "Comments",
@@ -205,7 +205,7 @@
         "stats": [
           {
             "label": "Views",
-            "value": 42166
+            "value": 42173
           },
           {
             "label": "Likes",
@@ -222,7 +222,7 @@
         "stats": [
           {
             "label": "Views",
-            "value": 11708
+            "value": 11715
           },
           {
             "label": "Likes",
@@ -239,7 +239,7 @@
         "stats": [
           {
             "label": "Views",
-            "value": 7467
+            "value": 7470
           },
           {
             "label": "Likes",
@@ -308,11 +308,11 @@
         "stats": [
           {
             "label": "Views",
-            "value": 29066
+            "value": 29487
           },
           {
             "label": "Likes",
-            "value": 355
+            "value": 359
           }
         ],
         "image": "/social/top/youtube-dPvl5SavcHw.jpg"
@@ -325,11 +325,11 @@
         "stats": [
           {
             "label": "Views",
-            "value": 26426
+            "value": 27368
           },
           {
             "label": "Likes",
-            "value": 227
+            "value": 234
           }
         ],
         "image": "/social/top/youtube-YB4ADxTfGBU.jpg"
@@ -342,7 +342,7 @@
         "stats": [
           {
             "label": "Views",
-            "value": 6973
+            "value": 7083
           },
           {
             "label": "Likes",
@@ -354,10 +354,10 @@
     ]
   },
   "last30Days": {
-    "posts": 16,
-    "views": 2113631,
-    "likes": 60394,
-    "comments": 727,
-    "metricsUpdatedAt": "2026-12-26T23:42:50.187Z"
+    "posts": 14,
+    "views": 2127171,
+    "likes": 60721,
+    "comments": 708,
+    "metricsUpdatedAt": "2026-12-27T22:43:00.548Z"
   }
 }
