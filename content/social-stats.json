@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-30T08:23:32.726Z",
+  "updatedAt": "2027-01-01T08:48:55.609Z",
   "followers": {
     "github": 140,
-    "youtube": 123,
+    "youtube": 128,
     "threads": 223,
-    "instagram": 18179
+    "instagram": 18401
   },
   "details": {
     "github": [
@@ -22,7 +22,7 @@
     "youtube": [
       {
         "label": "Total views",
-        "value": 96428,
+        "value": 99236,
         "period": "total"
       },
       {
@@ -34,7 +34,7 @@
     "threads": [
       {
         "label": "Views",
-        "value": 6779,
+        "value": 6799,
         "period": "30d",
         "source": "api"
       },
@@ -54,19 +54,19 @@
     "instagram": [
       {
         "label": "Views",
-        "value": 1904077,
+        "value": 1954134,
         "period": "30d",
         "source": "buffer"
       },
       {
         "label": "Likes",
-        "value": 50311,
+        "value": 51363,
         "period": "30d",
         "source": "api"
       },
       {
         "label": "Saves",
-        "value": 52538,
+        "value": 53827,
         "period": "30d",
         "source": "buffer"
       }
@@ -80,7 +80,7 @@
       },
       {
         "label": "Impressions",
-        "value": 138,
+        "value": 144,
         "period": "30d",
         "source": "buffer"
       },
@@ -96,10 +96,10 @@
     "instagram": {
       "metrics": {
         "posts": 6,
-        "likes": 50311,
-        "comments": 655,
-        "views": 1904077,
-        "saves": 52538
+        "likes": 51363,
+        "comments": 668,
+        "views": 1954134,
+        "saves": 53827
       },
       "sources": {
         "posts": "api",
@@ -112,7 +112,7 @@
     "threads": {
       "metrics": {
         "posts": 3,
-        "views": 6779,
+        "views": 6799,
         "likes": 34,
         "comments": 13,
         "reposts": 3
@@ -131,7 +131,7 @@
         "likes": 4,
         "comments": 2,
         "reposts": 0,
-        "impressions": 138
+        "impressions": 144
       },
       "sources": {
         "posts": "buffer",
@@ -145,6 +145,23 @@
   "top": {
     "instagram": [
       {
+        "id": "18104416433431016",
+        "url": "https://www.instagram.com/reel/Dgu0L9azd1l/",
+        "text": "Every service running on my Homelab 👨🏻‍💻 Comment down below 👇 if you know of any useful service which I've missed",
+        "date": "2026-12-09T14:42:06+0000",
+        "stats": [
+          {
+            "label": "Likes",
+            "value": 44609
+          },
+          {
+            "label": "Comments",
+            "value": 503
+          }
+        ],
+        "image": "/social/top/instagram-18104416433431016.jpg"
+      },
+      {
         "id": "18117261787987757",
         "url": "https://www.instagram.com/reel/DdY32RsOVA6/",
         "text": "Me replacing AI 🫠",
@@ -152,7 +169,7 @@
         "stats": [
           {
             "label": "Likes",
-            "value": 44312
+            "value": 44288
           },
           {
             "label": "Comments",
@@ -162,23 +179,6 @@
         "image": "/social/top/instagram-18117261787987757.jpg"
       },
       {
-        "id": "18104416433431016",
-        "url": "https://www.instagram.com/reel/Dgu0L9azd1l/",
-        "text": "Every service running on my Homelab 👨🏻‍💻 Comment down below 👇 if you know of any useful service which I've missed",
-        "date": "2026-12-09T14:42:06+0000",
-        "stats": [
-          {
-            "label": "Likes",
-            "value": 43712
-          },
-          {
-            "label": "Comments",
-            "value": 492
-          }
-        ],
-        "image": "/social/top/instagram-18104416433431016.jpg"
-      },
-      {
         "id": "18074179331503655",
         "url": "https://www.instagram.com/reel/DgFp3ejv_53/",
         "text": "🎬 Media services running on my Homelab",
@@ -186,11 +186,11 @@
         "stats": [
           {
             "label": "Likes",
-            "value": 20183
+            "value": 20463
           },
           {
             "label": "Comments",
-            "value": 465
+            "value": 466
           }
         ],
         "image": "/social/top/instagram-18074179331503655.jpg"
@@ -205,7 +205,7 @@
         "stats": [
           {
             "label": "Views",
-            "value": 42179
+            "value": 42187
           },
           {
             "label": "Likes",
@@ -222,7 +222,7 @@
         "stats": [
           {
             "label": "Views",
-            "value": 11719
+            "value": 11725
           },
           {
             "label": "Likes",
@@ -239,7 +239,7 @@
         "stats": [
           {
             "label": "Views",
-            "value": 7474
+            "value": 7477
           },
           {
             "label": "Likes",
@@ -308,11 +308,11 @@
         "stats": [
           {
             "label": "Views",
-            "value": 30161
+            "value": 30797
           },
           {
             "label": "Likes",
-            "value": 368
+            "value": 375
           }
         ],
         "image": "/social/top/youtube-dPvl5SavcHw.jpg"
@@ -325,11 +325,11 @@
         "stats": [
           {
             "label": "Views",
-            "value": 28656
+            "value": 29895
           },
           {
             "label": "Likes",
-            "value": 243
+            "value": 251
           }
         ],
         "image": "/social/top/youtube-YB4ADxTfGBU.jpg"
@@ -342,11 +342,11 @@
         "stats": [
           {
             "label": "Views",
-            "value": 7345
+            "value": 7839
           },
           {
             "label": "Likes",
-            "value": 66
+            "value": 70
           }
         ],
         "image": "/social/top/youtube-LPNkImyDFtw.jpg"
@@ -355,9 +355,9 @@
   },
   "last30Days": {
     "posts": 11,
-    "views": 1910856,
-    "likes": 50349,
-    "comments": 670,
-    "metricsUpdatedAt": "2026-12-29T20:43:20.201Z"
+    "views": 1960933,
+    "likes": 51401,
+    "comments": 683,
+    "metricsUpdatedAt": "2026-12-31T18:43:40.187Z"
   }
 }
