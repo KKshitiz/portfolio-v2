@@ -13,6 +13,7 @@ import { formatDate } from "@/lib/format";
 import { RECENT_ACTIVITY, SOCIALS, formatFollowers } from "@/lib/socials";
 import { SocialIcon } from "@/components/social-icon";
 import { JsonLd } from "@/components/json-ld";
+import { TrackedLink } from "@/components/tracked-link";
 import { buildMetadata, graph, personSchema, SITE, websiteSchema } from "@/lib/seo";
 
 export const metadata: Metadata = buildMetadata({
@@ -76,7 +77,9 @@ export default function Home() {
         <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           {SOCIALS.map((social) => (
             <li key={social.platform}>
-              <a
+              <TrackedLink
+                event="social_profile_clicked"
+                properties={{ platform: social.label, location: "home" }}
                 href={social.url}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -112,7 +115,7 @@ export default function Home() {
                   )}
                   <ArrowUpRight size={13} className="transition-colors group-hover:text-foreground" />
                 </span>
-              </a>
+              </TrackedLink>
             </li>
           ))}
         </ul>
@@ -162,8 +165,11 @@ export default function Home() {
           const href = hostedUrl ?? (repo ? `https://github.com/${repo}` : "/projects");
           const external = href.startsWith("http");
           return (
-            <a
+            <TrackedLink
               key={project.slug}
+              // No event for the in-site fallback to /projects.
+              event={external ? "project_link_clicked" : undefined}
+              properties={{ project: name, link_type: hostedUrl ? "live" : "code", location: "home" }}
               href={href}
               {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
               className={`tile group rise min-h-[15rem] ${projectSpan}`}
@@ -196,7 +202,7 @@ export default function Home() {
                   </ul>
                 )}
               </div>
-            </a>
+            </TrackedLink>
           );
         })}
 
@@ -236,8 +242,22 @@ export default function Home() {
               <>
                 <RowLink href="/about" title="About me" note="Background" />
                 <RowLink href="/blogs" title="All writing" note={`${posts.length} post${posts.length === 1 ? "" : "s"}`} />
-                <RowLink href="https://github.com/KKshitiz" title="GitHub" note="Code" external />
-                <RowLink href="https://resume.kshitizkamal.in" title="Résumé" note="PDF" external />
+                <RowLink
+                  href="https://github.com/KKshitiz"
+                  title="GitHub"
+                  note="Code"
+                  external
+                  event="social_profile_clicked"
+                  properties={{ platform: "GitHub", location: "home" }}
+                />
+                <RowLink
+                  href="https://resume.kshitizkamal.in"
+                  title="Résumé"
+                  note="PDF"
+                  external
+                  event="resume_opened"
+                  properties={{ location: "home" }}
+                />
               </>
             )}
           </ul>
@@ -273,11 +293,15 @@ function RowLink({
   title,
   note,
   external = false,
+  event,
+  properties,
 }: {
   href: string;
   title: string;
   note: string;
   external?: boolean;
+  event?: string;
+  properties?: Record<string, string>;
 }) {
   const className =
     "group flex items-baseline justify-between gap-4 border-t border-border py-3 transition-colors hover:text-highlight";
@@ -293,9 +317,16 @@ function RowLink({
   return (
     <li className="first:[&>*]:border-t-0">
       {external ? (
-        <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
+        <TrackedLink
+          event={event}
+          properties={properties}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={className}
+        >
           {content}
-        </a>
+        </TrackedLink>
       ) : (
         <Link href={href} className={className}>
           {content}

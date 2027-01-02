@@ -10,6 +10,7 @@ import { EmptyChart, LineChart } from "@/components/health/line-chart";
 import { BedtimeChart, SleepColumns, StageBar } from "@/components/health/sleep-charts";
 import { HealthTooltip } from "@/components/health/tooltip";
 import { PageHeader, rise } from "@/components/page-header";
+import { TrackedLink } from "@/components/tracked-link";
 import { getBodyScans, getEvents, getHealthData, getLabReports, getProfile } from "@/lib/health/data";
 import { ageAt, metricInfo, type Person } from "@/lib/health/norms";
 import { hotspots, scanFrames } from "@/lib/health/body-map";
@@ -113,9 +114,14 @@ export default async function HealthPage() {
             <>
               {" "}
               Runs are also on{" "}
-              <a href={profile.stravaUrl} className="underline underline-offset-2 hover:text-foreground">
+              <TrackedLink
+                event="social_profile_clicked"
+                properties={{ platform: "Strava", location: "health" }}
+                href={profile.stravaUrl}
+                className="underline underline-offset-2 hover:text-foreground"
+              >
                 Strava
-              </a>
+              </TrackedLink>
               .
             </>
           )}

@@ -4,6 +4,7 @@ import rehypeHighlight from "rehype-highlight";
 import rehypeRaw from "rehype-raw";
 import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
+import { CodeCopyTracker } from "@/components/code-copy-tracker";
 
 interface MarkdownRendererProps {
   content: string;
@@ -11,7 +12,7 @@ interface MarkdownRendererProps {
 
 export function MarkdownRenderer({ content }: MarkdownRendererProps) {
   return (
-    <div className="prose">
+    <CodeCopyTracker className="prose">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         // rehypeRaw parses inline HTML (e.g. <details>) that markdown alone
@@ -26,6 +27,6 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
       >
         {content}
       </ReactMarkdown>
-    </div>
+    </CodeCopyTracker>
   );
 }

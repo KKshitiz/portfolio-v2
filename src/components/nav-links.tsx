@@ -3,6 +3,7 @@
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import posthog from "posthog-js";
 import { useState } from "react";
 import { NAV_LINKS, RESUME_URL, SOCIAL_LINKS } from "@/lib/nav";
 
@@ -60,6 +61,7 @@ export function SiteHeader() {
           href={RESUME_URL}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => posthog.capture("resume_opened", { location: "header" })}
           className="hidden items-center gap-1 rounded-full border border-border px-3.5 py-1.5 font-mono text-[0.7rem] uppercase tracking-wider text-muted transition-colors hover:border-highlight hover:text-highlight lg:inline-flex"
         >
           Résumé
@@ -112,6 +114,11 @@ export function SiteHeader() {
                 href={item.link}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() =>
+                  item.link === RESUME_URL
+                    ? posthog.capture("resume_opened", { location: "mobile_menu" })
+                    : posthog.capture("social_profile_clicked", { platform: item.name, location: "mobile_menu" })
+                }
                 className="inline-flex items-center gap-1 rounded-full border border-border px-3.5 py-1.5 font-mono text-[0.7rem] uppercase tracking-wider text-muted"
               >
                 {item.name}

@@ -4,6 +4,7 @@ import { buildMetadata, ogImagePath } from "@/lib/seo";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { SocialIcon } from "@/components/social-icon";
+import { TrackedLink } from "@/components/tracked-link";
 import {
   RECENT_ACTIVITY,
   SOCIALS,
@@ -156,7 +157,9 @@ function FollowerTile({ social }: { social: Social }) {
   // No previews: the whole card links to the profile.
   if (top.length === 0) {
     return (
-      <a
+      <TrackedLink
+        event="social_profile_clicked"
+        properties={{ platform: social.label, location: "socials" }}
         href={social.url}
         target="_blank"
         rel="noopener noreferrer"
@@ -164,7 +167,7 @@ function FollowerTile({ social }: { social: Social }) {
       >
         <span className="flex items-center gap-3">{header}</span>
         {body}
-      </a>
+      </TrackedLink>
     );
   }
 
@@ -172,14 +175,16 @@ function FollowerTile({ social }: { social: Social }) {
   // to its own post.
   return (
     <div className="flex h-full flex-col gap-4 rounded-lg border border-border px-4 py-4">
-      <a
+      <TrackedLink
+        event="social_profile_clicked"
+        properties={{ platform: social.label, location: "socials" }}
         href={social.url}
         target="_blank"
         rel="noopener noreferrer"
         className="group -mx-2 -my-1.5 flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-card transition-colors"
       >
         {header}
-      </a>
+      </TrackedLink>
       {body}
       <TopPosts social={social} />
     </div>
@@ -219,7 +224,9 @@ function TopPostCard({ post, platform }: { post: TopPost; platform: Social["plat
     .join(" · ");
 
   return (
-    <a
+    <TrackedLink
+      event="social_post_clicked"
+      properties={{ platform, post_id: String(post.id) }}
       href={post.url}
       target="_blank"
       rel="noopener noreferrer"
@@ -257,7 +264,7 @@ function TopPostCard({ post, platform }: { post: TopPost; platform: Social["plat
         </span>
       )}
       <span className="mt-auto text-xs text-subtle tabular-nums">{stats}</span>
-    </a>
+    </TrackedLink>
   );
 }
 

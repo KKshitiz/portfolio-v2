@@ -13,6 +13,7 @@ import {
 } from "@/lib/seo";
 import { PageHeader, rise } from "@/components/page-header";
 import { RESUME_URL, SOCIAL_LINKS } from "@/lib/nav";
+import { TrackedLink } from "@/components/tracked-link";
 
 export const metadata: Metadata = buildMetadata({
   title: "About",
@@ -64,13 +65,15 @@ export default function AboutPage() {
         </p>
         <p>
           You can find my code on{" "}
-          <a
+          <TrackedLink
+            event="social_profile_clicked"
+            properties={{ platform: "GitHub", location: "about" }}
             href="https://github.com/KKshitiz"
             target="_blank"
             rel="noopener noreferrer"
           >
             GitHub
-          </a>
+          </TrackedLink>
           , or browse what I&apos;ve been building on the{" "}
           <a href="/projects">projects</a> page.
         </p>
@@ -82,7 +85,11 @@ export default function AboutPage() {
           ...SOCIAL_LINKS.map((s) => ({ ...s, note: s.name === "GitHub" ? "Code" : "Posts" })),
         ].map((item) => (
           <li key={item.name}>
-            <a
+            <TrackedLink
+              event={item.link === RESUME_URL ? "resume_opened" : "social_profile_clicked"}
+              properties={
+                item.link === RESUME_URL ? { location: "about" } : { platform: item.name, location: "about" }
+              }
               href={item.link}
               target="_blank"
               rel="noopener noreferrer"
@@ -98,7 +105,7 @@ export default function AboutPage() {
               <span className="mt-8 font-serif text-2xl tracking-tight transition-colors group-hover:text-highlight">
                 {item.name}
               </span>
-            </a>
+            </TrackedLink>
           </li>
         ))}
       </ul>
