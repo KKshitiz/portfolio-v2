@@ -3,11 +3,10 @@ import type { NextRequest } from "next/server";
 /**
  * Same-origin PostHog proxy, so ad blockers don't drop analytics.
  *
- * It calls PostHog itself instead of using a rewrite, for two reasons:
- * - On Vercel a rewrite reaches PostHog from the server's address, which puts
- *   every visitor in the server's country.
- * - Only the headers below are passed on. The Keystatic editor keeps its GitHub
- *   tokens in cookies on this domain, and they must never reach PostHog.
+ * It calls PostHog itself instead of using a rewrite, to control exactly what
+ * is sent: the visitor's address, and only the headers below. The Keystatic
+ * editor keeps its GitHub tokens in cookies on this domain, and they must never
+ * reach PostHog.
  */
 const FORWARDED_HEADERS = [
   "accept",
@@ -32,8 +31,12 @@ function upstreamHeaders(request: NextRequest): Headers {
   const auth = request.headers.get("authorization");
   if (auth && POSTHOG_AUTH.test(auth)) headers.set("authorization", auth);
 
-  // Vercel sets this itself, so a visitor can't fake it.
-  const visitor = request.headers.get("x-forwarded-for")?.split(",")[0].trim();
+  // PostHog works out the visitor's country from this address. The domain goes
+  // through Cloudflare before Vercel, so Vercel's x-forwarded-for holds
+  // Cloudflare's address and only cf-connecting-ip has the visitor's. Preview
+  // URLs skip Cloudflare and use the fallback.
+  const visitor =
+    request.headers.get("cf-connecting-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0].trim();
   if (visitor) headers.set("x-forwarded-for", visitor);
 
   return headers;
