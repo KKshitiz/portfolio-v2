@@ -11,7 +11,7 @@ const BAND_COLOR: Record<ReadinessBand, string> = {
 
 const NIGHTS = 14;
 
-/** Bento tile on the home page: today's readiness and the last two weeks of sleep. */
+/** Bento tile on the home page: the latest readiness and the last two weeks of sleep. */
 export async function HealthTile({
   className = "",
   style,
@@ -22,6 +22,7 @@ export async function HealthTile({
   const data = await getHealthData();
   const days = data?.days ?? [];
   const end = days.at(-1)?.date;
+  const syncedOn = data?.meta.generatedAt.slice(0, 10);
 
   const readiness = latest(days, "readiness");
   const hrv = latest(days, "hrv");
@@ -36,7 +37,7 @@ export async function HealthTile({
         <p className="kicker">
           <b>●</b>&nbsp;&nbsp;Health{sample && " · sample"}
         </p>
-        {end && <span className="kicker">{formatDay(end)}</span>}
+        {syncedOn && <span className="kicker">Updated {formatDay(syncedOn)}</span>}
       </div>
 
       {data ? (
@@ -57,17 +58,17 @@ export async function HealthTile({
               />
             )}
           </div>
-          <p className="mt-1 text-sm text-muted">Readiness today</p>
+          <p className="mt-1 text-sm text-muted">Readiness{readiness && ` on ${formatDay(readiness.date)}`}</p>
 
           <dl className="mt-6 grid grid-cols-2 gap-3 border-t border-border pt-4 text-sm">
             <div>
-              <dt className="kicker">Slept</dt>
+              <dt className="kicker">Slept{lastSleep && lastSleep.date !== readiness?.date && ` · ${formatDay(lastSleep.date)}`}</dt>
               <dd className="mt-1 font-serif text-xl">
                 {lastSleep ? formatDuration(lastSleep.value.totalMin) : "–"}
               </dd>
             </div>
             <div>
-              <dt className="kicker">HRV</dt>
+              <dt className="kicker">HRV{hrv && hrv.date !== readiness?.date && ` · ${formatDay(hrv.date)}`}</dt>
               <dd className="mt-1 font-serif text-xl">
                 {hrv ? `${hrv.value}` : "–"}
                 {hrv && <span className="ml-1 text-sm text-muted">ms</span>}

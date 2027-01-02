@@ -24,8 +24,8 @@ import {
  *
  * - The site repo's content/health/data: days/workouts/meta JSON that the
  *   "Update health data" GitHub Action copies in from the private
- *   KKshitiz/health-data repo every morning (the homelab health-sync worker
- *   pushes there at 2 am). The commit triggers the normal Vercel deploy.
+ *   KKshitiz/health-data repo twice a day (the homelab health-sync worker
+ *   pushes there at 4 am and 4 pm). The commit triggers the normal Vercel deploy.
  * - HEALTH_DATA_DIR: a local folder instead, e.g. health-sync's data/out.
  * - Fixtures: the SAMPLE files in fixtures/health (scripts/gen-health-fixtures.mjs),
  *   used in `pnpm dev` only when the repo has no data yet, or when
