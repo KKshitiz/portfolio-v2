@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { NotFoundTracker } from "@/components/not-found-tracker";
 
 export function NotFoundContent() {
   return (
     <section className="py-16 sm:py-24">
+      <NotFoundTracker />
       <p className="kicker rise">
         <b>404</b>&nbsp;&nbsp;Page not found
       </p>

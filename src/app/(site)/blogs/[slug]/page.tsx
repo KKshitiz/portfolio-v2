@@ -12,9 +12,10 @@ import {
 } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArticleTracker } from "@/components/article-tracker";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
 import { rise } from "@/components/page-header";
-import { getAllBlogPosts, getBlogPost, getReadingTime } from "@/lib/content";
+import { countWords, getAllBlogPosts, getBlogPost, getReadingTime } from "@/lib/content";
 import { formatDate } from "@/lib/format";
 
 interface BlogPostPageProps {
@@ -72,7 +73,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             dateModified: updated || date,
             image: absoluteUrl(image || ogImagePath("blogs", slug)),
             keywords: tags,
-            wordCount: post.content.trim().split(/\s+/).length,
+            wordCount: countWords(post.content),
             inLanguage: "en",
             author: { "@id": PERSON_ID },
             publisher: { "@id": PERSON_ID },
@@ -126,7 +127,9 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       </header>
 
       <div className="rise" style={rise(5)}>
-        <MarkdownRenderer content={post.content} />
+        <ArticleTracker type="blog" slug={slug} words={countWords(post.content)}>
+          <MarkdownRenderer content={post.content} />
+        </ArticleTracker>
       </div>
 
       <footer className="mt-16">
