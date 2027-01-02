@@ -10,6 +10,8 @@ import { EmptyChart, LineChart } from "@/components/health/line-chart";
 import { BedtimeChart, SleepColumns, StageBar } from "@/components/health/sleep-charts";
 import { HealthTooltip } from "@/components/health/tooltip";
 import { PageHeader, rise } from "@/components/page-header";
+import { SectionViewTracker } from "@/components/section-view-tracker";
+import { TrackedLink } from "@/components/tracked-link";
 import { getBodyScans, getEvents, getHealthData, getLabReports, getProfile } from "@/lib/health/data";
 import { ageAt, metricInfo, type Person } from "@/lib/health/norms";
 import { hotspots, scanFrames } from "@/lib/health/body-map";
@@ -90,6 +92,7 @@ export default async function HealthPage() {
   return (
     <div data-wide data-health-root className="flex flex-col gap-10">
       <HealthTooltip />
+      <SectionViewTracker event="health_section_viewed" />
 
       {data ? (
         <Daily data={data} profile={profile} scans={scans} person={person} highlights={highlights}>
@@ -113,9 +116,14 @@ export default async function HealthPage() {
             <>
               {" "}
               Runs are also on{" "}
-              <a href={profile.stravaUrl} className="underline underline-offset-2 hover:text-foreground">
+              <TrackedLink
+                event="social_profile_clicked"
+                properties={{ platform: "Strava", location: "health" }}
+                href={profile.stravaUrl}
+                className="underline underline-offset-2 hover:text-foreground"
+              >
                 Strava
-              </a>
+              </TrackedLink>
               .
             </>
           )}
@@ -475,7 +483,7 @@ function Tile({
   children: React.ReactNode;
 }) {
   return (
-    <section className={`tile min-w-0 md:p-8 ${className}`}>
+    <section className={`tile min-w-0 md:p-8 ${className}`} data-section={title}>
       {title && (
         <div className="mb-6 flex items-baseline justify-between gap-4">
           <h2 className="kicker">

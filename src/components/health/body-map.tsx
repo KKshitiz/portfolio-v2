@@ -1,5 +1,6 @@
 "use client";
 
+import posthog from "posthog-js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Hotspot, ScanFrame, SegmentKey, Status } from "@/lib/health/body-map";
 
@@ -312,8 +313,17 @@ export function BodyMap({ frames, spots, rhr }: { frames: ScanFrame[]; spots: Ho
     return () => cancelAnimationFrame(raf);
   }, [playing, last]);
 
-  const select = (next: Selection) =>
+  const select = (next: Selection) => {
+    // A second click on the pinned part unpins it, which is not a selection.
+    if (next && JSON.stringify(pinned) !== JSON.stringify(next)) {
+      posthog.capture("body_map_part_selected", {
+        selection_type: next.kind,
+        part: next.kind === "segment" ? next.key : next.id,
+        mode,
+      });
+    }
     setPinned((cur) => (cur && next && JSON.stringify(cur) === JSON.stringify(next) ? null : next));
+  };
 
   const segmentProps = (k: SegmentKey, focusable = true) => {
     const active = selection?.kind === "segment" && selection.key === k;
@@ -563,6 +573,7 @@ export function BodyMap({ frames, spots, rhr }: { frames: ScanFrame[]; spots: Ho
             glideTo(i);
           }}
           onPlay={() => {
+            if (!playing) posthog.capture("body_map_timeline_played", { mode, scan_count: frames.length });
             setPos(0);
             setPlaying((p) => !p);
           }}

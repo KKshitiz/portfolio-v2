@@ -111,10 +111,13 @@ export function getAllProjects(): Post<ProjectFrontmatter>[] {
 
 const WORDS_PER_MINUTE = 200;
 
+export function countWords(content: string): number {
+  return content.trim().split(/\s+/).filter(Boolean).length;
+}
+
 /** Rounded-up reading time in minutes, with a floor of 1. */
 export function getReadingTime(content: string): number {
-  const words = content.trim().split(/\s+/).filter(Boolean).length;
-  return Math.max(1, Math.ceil(words / WORDS_PER_MINUTE));
+  return Math.max(1, Math.ceil(countWords(content) / WORDS_PER_MINUTE));
 }
 
 /**

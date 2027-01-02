@@ -15,9 +15,10 @@ import {
 } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArticleTracker } from "@/components/article-tracker";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
 import { rise } from "@/components/page-header";
-import { getAllMicroPosts, getMicroPost } from "@/lib/content";
+import { countWords, getAllMicroPosts, getMicroPost } from "@/lib/content";
 import { formatDate } from "@/lib/format";
 
 interface MicroPostPageProps {
@@ -101,7 +102,9 @@ export default async function MicroPostPage({ params }: MicroPostPageProps) {
           </time>
         </p>
         <div className="mt-6">
-          <MarkdownRenderer content={post.content} />
+          <ArticleTracker type="micro" slug={slug} words={countWords(post.content)}>
+            <MarkdownRenderer content={post.content} />
+          </ArticleTracker>
         </div>
         {tags && tags.length > 0 && (
           <div className="mt-6 flex flex-wrap gap-1.5 border-t border-border pt-5">

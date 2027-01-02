@@ -1,6 +1,7 @@
 import { ArrowUpRight, GitFork, Github, Star } from "lucide-react";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/json-ld";
+import { TrackedLink } from "@/components/tracked-link";
 import {
   absoluteUrl,
   breadcrumbSchema,
@@ -143,14 +144,16 @@ function ProjectRow({
       <div className={`flex flex-1 flex-col ${project.frontmatter.image ? "pt-6" : "mt-auto pt-10"}`}>
         <h2 className={`font-serif tracking-tight ${wide ? "text-4xl sm:text-5xl" : "text-3xl"}`}>
           {hostedUrl ? (
-            <a
+            <TrackedLink
+              event="project_link_clicked"
+              properties={{ project: name, link_type: "live", location: "projects" }}
               href={hostedUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="transition-colors hover:text-highlight"
             >
               {name}
-            </a>
+            </TrackedLink>
           ) : (
             name
           )}
@@ -175,7 +178,9 @@ function ProjectRow({
         <div className="mt-auto pt-6">
           <div className="flex flex-wrap items-center gap-2 border-t border-border pt-5">
             {hostedUrl && (
-              <a
+              <TrackedLink
+                event="project_link_clicked"
+                properties={{ project: name, link_type: "live", location: "projects" }}
                 href={hostedUrl}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -183,10 +188,12 @@ function ProjectRow({
               >
                 Visit
                 <ArrowUpRight size={13} />
-              </a>
+              </TrackedLink>
             )}
             {repo && (
-              <a
+              <TrackedLink
+                event="project_link_clicked"
+                properties={{ project: name, link_type: "code", location: "projects" }}
                 href={stats?.url ?? `https://github.com/${repo}`}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -195,7 +202,7 @@ function ProjectRow({
               >
                 <Github size={13} />
                 Code
-              </a>
+              </TrackedLink>
             )}
             {stats && (
               <span className="ml-auto font-mono text-[0.68rem] uppercase tracking-wider text-subtle">

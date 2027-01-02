@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { SiteHeader } from "@/components/nav-links";
+import { TrackedLink } from "@/components/tracked-link";
 import { NAV_LINKS, RESUME_URL, SOCIAL_LINKS } from "@/lib/nav";
 
 /**
@@ -37,7 +38,13 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 ))}
                 {[{ name: "Résumé", link: RESUME_URL }, ...SOCIAL_LINKS].map((item) => (
                   <li key={item.name}>
-                    <a
+                    <TrackedLink
+                      event={item.link === RESUME_URL ? "resume_opened" : "social_profile_clicked"}
+                      properties={
+                        item.link === RESUME_URL
+                          ? { location: "footer" }
+                          : { platform: item.name, location: "footer" }
+                      }
                       href={item.link}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -45,7 +52,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                     >
                       {item.name}
                       <ArrowUpRight size={11} />
-                    </a>
+                    </TrackedLink>
                   </li>
                 ))}
               </ul>

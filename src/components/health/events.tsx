@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import posthog from "posthog-js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RaceEvent } from "@/lib/health/schema";
 
@@ -112,7 +113,10 @@ export function EventHighlights({ events, kmRaced }: { events: RaceEvent[]; kmRa
             key={`${event.date}-${event.name}`}
             event={event}
             order={i}
-            onOpen={(photo) => setViewer({ event: i, photo })}
+            onOpen={(photo) => {
+              posthog.capture("race_photos_opened", { race: event.name, race_kind: event.kind });
+              setViewer({ event: i, photo });
+            }}
           />
         ))}
       </div>
@@ -216,6 +220,7 @@ function HighlightCard({ event, order, onOpen }: { event: RaceEvent; order: numb
           href={event.url}
           target="_blank"
           rel="noreferrer"
+          onClick={() => posthog.capture("race_result_clicked", { race: event.name, race_kind: event.kind })}
           className="kicker self-start underline-offset-4 transition-colors hover:text-foreground hover:underline"
         >
           Official result ↗

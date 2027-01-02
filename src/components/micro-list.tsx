@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import posthog from "posthog-js";
 import type { MicroFrontmatter, Post } from "@/lib/content";
 import { formatDate } from "@/lib/format";
 
@@ -34,6 +35,7 @@ export function MicroList({ posts, tags }: MicroListProps) {
               count={tag.count}
               href={`/micro?tag=${encodeURIComponent(tag.name)}`}
               isActive={activeTag === tag.name}
+              onClick={() => trackTag(tag.name, "filter_bar")}
             />
           ))}
         </nav>
@@ -70,6 +72,7 @@ export function MicroList({ posts, tags }: MicroListProps) {
                     <Link
                       key={tag}
                       href={`/micro?tag=${encodeURIComponent(tag)}`}
+                      onClick={() => trackTag(tag, "post_card")}
                       className={`rounded-full border px-2.5 py-0.5 font-mono text-[0.68rem] transition-colors ${
                         activeTag === tag
                           ? "border-highlight text-highlight"
@@ -89,20 +92,27 @@ export function MicroList({ posts, tags }: MicroListProps) {
   );
 }
 
+function trackTag(tag: string, location: "filter_bar" | "post_card") {
+  posthog.capture("tag_filter_applied", { tag, location });
+}
+
 function TagLink({
   label,
   count,
   href,
   isActive,
+  onClick,
 }: {
   label: string;
   count?: number;
   href: string;
   isActive: boolean;
+  onClick?: () => void;
 }) {
   return (
     <Link
       href={href}
+      onClick={onClick}
       aria-current={isActive ? "page" : undefined}
       className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm transition-colors ${
         isActive
