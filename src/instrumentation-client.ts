@@ -3,9 +3,14 @@ import posthog from "posthog-js";
 const token = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN?.trim();
 const host = process.env.NEXT_PUBLIC_POSTHOG_HOST?.trim();
 
-if (token && host) {
+// The editor is not a visit, and its screens show unpublished drafts.
+const isEditor = window.location.pathname.startsWith("/keystatic");
+
+if (isEditor) {
+  // Leave PostHog off. The editor is only ever opened with a full page load.
+} else if (token && host) {
   posthog.init(token, {
-    // Same-origin proxy, see the rewrites in next.config.ts.
+    // Same-origin proxy, see src/proxy.ts.
     api_host: "/ingest",
     ui_host: host.replace(".i.posthog.com", ".posthog.com"),
     defaults: "2026-08-30",

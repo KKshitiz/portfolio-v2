@@ -60,6 +60,25 @@ local editor saving to disk afterwards, set the slug to `""` in `.env.local`.
 `GITHUB_TOKEN` is optional and only raises the projects-page API rate limit from
 60/hour to 5,000/hour.
 
+## Analytics
+
+PostHog records pageviews, errors and the events below once
+`NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` and `NEXT_PUBLIC_POSTHOG_HOST` are set.
+Without them nothing is sent. The browser talks to `/ingest`, which
+`src/proxy.ts` forwards to PostHog without cookies, because the editor's GitHub
+tokens live in cookies on this domain. `/keystatic` is not tracked.
+
+| Event | When |
+| --- | --- |
+| `resume_opened`, `social_profile_clicked`, `social_post_clicked`, `project_link_clicked` | A link is opened; `location` says where |
+| `article_read` | A post's end was reached after at least 30% of its reading time |
+| `article_link_clicked` | A link in a post that leaves the site |
+| `tag_filter_applied` | A tag is picked on `/micro` |
+| `code_copied` | Something is copied from a code block (the text is not sent) |
+| `health_section_viewed` | A `/health` section stayed mid-screen for a second |
+| `body_map_part_selected`, `body_map_timeline_played`, `race_photos_opened`, `race_result_clicked` | Interactions on `/health` |
+| `page_not_found` | The 404 page, with the path and referrer |
+
 ## Structure
 
 ```
